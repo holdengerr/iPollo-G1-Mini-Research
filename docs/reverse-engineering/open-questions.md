@@ -34,6 +34,7 @@ This page tracks the main unresolved technical questions.
 - Does READY bit 0 latch a stable 44-word result snapshot until the firmware clears it?
 - Which ASIC-internal operations turn the staged Grin work into a nonce and 42-edge cycle? The verified proof establishes the external behavior, not the internal graph pipeline.
 - Can a second **distinct** work vector reproduce independently attributed work-to-proof behavior under the qualified A4 path? Two distinct live pool frames have reached the experimental custom path without a proof; the second returned from RUN and then reported a generic software run failure. The exact post-RUN cause remains unresolved.
+- After timer service retained custom control, two distinct live pool challenges were staged and accepted with positive CMD01 responses, but no CMD04 appeared before the image's 64-event timer cap. Does progress `0x41000030` advance while READY remains low, and does a longer bounded run produce a work-bound proof? The short capped window alone cannot answer either question.
 
 
 ## Distinguishing physical topology
