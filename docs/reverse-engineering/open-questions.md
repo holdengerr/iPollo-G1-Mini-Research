@@ -35,6 +35,7 @@ This page tracks the main unresolved technical questions.
 - Which ASIC-internal operations turn the staged Grin work into a nonce and 42-edge cycle? The verified proof establishes the external behavior, not the internal graph pipeline.
 - Can a second **distinct** work vector reproduce independently attributed work-to-proof behavior under the qualified A4 path? Two distinct live pool frames have reached the experimental custom path without a proof; the second returned from RUN and then reported a generic software run failure. The exact post-RUN cause remains unresolved.
 - After timer service retained custom control, two distinct live pool challenges were staged and accepted with positive CMD01 responses, but no CMD04 appeared before the image's 64-event timer cap. Does progress `0x41000030` advance while READY remains low, and does a longer bounded run produce a work-bound proof? The short capped window alone cannot answer either question.
+- A 180-second asynchronous run accepted eight distinct live pool work frames; the progress word changed on some, yet no CMD04 was captured. The unchanged image subsequently returned a mathematically valid proof for the earlier Stage E known-positive frame. Which difference in live work, lane/seed, READY cadence, stock progress recovery, or runtime state explains the new-challenge yield gap? The known-vector result does not isolate that cause.
 
 
 ## Distinguishing physical topology
