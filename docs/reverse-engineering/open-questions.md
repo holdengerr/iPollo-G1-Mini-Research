@@ -39,4 +39,4 @@ This page tracks the main unresolved technical questions.
 
 - Is any original G22 A/B status or error field readable per index? A documented field is needed before using a readback to label a physical resource.
 - Would non-destructive imaging of a matching spare package resolve logic and memory die boundaries? Even a clear image would not assign an A/B index to a die or channel.
-- Does a different-pre-pow work frame produce a new attributed G22 proof? A saved offline vector rejects the prior Stage E proof, and two distinct physical launches have produced no second proof.
+- Does a different-pre-pow work frame produce a new attributed G22 proof? A saved offline vector rejects the prior Stage E proof. Two distinct live pool CMD00 frames produced no second proof; only the later diagnostic independently confirmed that the ASIC RUN store returned.
