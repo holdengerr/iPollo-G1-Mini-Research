@@ -4,8 +4,11 @@ This page tracks the main unresolved technical questions.
 
 ## ASIC and mining-side hardware
 
-- What is the exact ASIC part number?
-- How many internal lanes or mining engines are present?
+- How does the photographed `G22` package marking map to Nano Labs' Cuckoo 1.0 silicon and any internal die revision?
+- How many physical compute engines, memory dies and memory channels are present, and what is the graph-memory capacity?
+- Do the 16 paired A/B register positions map to physical links, logical partitions, repeated controller views, or another structure?
+- Which original per-position diagnostic or register specification can identify the A/B fields and control transitions?
+- Which clock domains does the 27 MHz-marked board component feed?
 - Are all exposed connector/header positions used in other product variants?
 
 ## UART protocol
@@ -23,3 +26,11 @@ This page tracks the main unresolved technical questions.
 ## Board variants
 
 - Which observed hardware differences are true G1 Mini variants versus shared firmware support for related boards?
+
+## Global ASIC execution
+
+- What exactly does the progress word `0x41000030` count or report, and can its changes be tied to one hardware phase?
+- Does READY bit 0 latch a stable 44-word result snapshot until the firmware clears it?
+- Which ASIC-internal operations turn the staged Grin work into a nonce and 42-edge cycle? The verified proof establishes the external behavior, not the internal graph pipeline.
+- Can a second **distinct** work vector reproduce independently attributed work-to-proof behavior under the qualified A4 path?
+

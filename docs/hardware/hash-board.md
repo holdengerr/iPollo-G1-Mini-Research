@@ -17,8 +17,8 @@ This page summarizes the green hash board and ASIC-adjacent observations.
 
 ## Unknown
 
-- Exact ASIC device identity
-- Exact number of mining dies or internal lane structure
+- Exact mapping of the photographed `G22` package to a silicon revision within the manufacturer-disclosed Cuckoo 1.0 family
+- Internal die, compute-engine, memory-die and channel counts; graph-memory capacity and A/B position mapping
 - Whether all apparent connector positions are used in every hardware variant
 - Exact stock role of the `FT24C16A` EEPROM and `MX25U4033E` flash
 - Identity of still-unread support ICs on the green board
@@ -55,3 +55,8 @@ This strongly suggests a shared firmware base that can operate across more than 
 ![ISL68127 microscope shot](../../assets/crops/isl68127-microscope.jpg)
 ![FT24C16A microscope shot](../../assets/crops/ft24c16a-microscope.jpg)
 ![MX25U4033E microscope shot](../../assets/crops/mx25u4033e-microscope.jpg)
+
+## ASIC package and memory boundary
+
+One large lidded `G22` package is visible at U204 on the photographed hashboard. Nano Labs describes the G1 Mini as a Cuckoo 1.0 product and states that Cuckoo 1.0 includes a proprietary high-bandwidth memory chip. The package exterior does not show how many dies are inside or how the firmware's 16 A/B positions map to silicon. The host board's DDR3 belongs to the H3 and is separate from the accelerator's disclosed memory. See the [package assessment](asic-package-and-memory.md), [architecture assessment](../reverse-engineering/asic-architecture.md), and [Nano Labs Form 20-F](https://ir.nano.cn/static-files/fbb27964-5eda-4a74-b2a2-b21bf528042a#page=62).
+

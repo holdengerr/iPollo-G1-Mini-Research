@@ -26,12 +26,12 @@ header
 
 | Type | Direction | Purpose |
 | ---: | --- | --- |
-| `0x00` | host -> ASIC | work frame |
-| `0x01` | ASIC -> host | work-response / short status |
-| `0x02` | host -> ASIC | algorithm select |
-| `0x03` | ASIC -> host | status / temperature |
-| `0x04` | ASIC -> host | mining result |
-| `0x05` | host -> ASIC | ACK/NACK |
+| `0x00` | host -> mining-side MCU | work frame |
+| `0x01` | mining side -> host | work-response / short status |
+| `0x02` | host -> mining-side MCU | algorithm select |
+| `0x03` | mining side -> host | status / temperature |
+| `0x04` | mining side -> host | mining result |
+| `0x05` | host -> mining-side MCU | ACK/NACK |
 
 ## Directionality summary
 
@@ -47,3 +47,6 @@ header
 - [Frame types](frame-types.md)
 - [ACK/NACK behavior](ack-nack-behavior.md)
 - [Algorithm select](algorithm-select.md)
+
+The MCU firmware processes these frames and accesses the ASIC through its register interface. A result frame is not itself a direct UART transmission by the ASIC silicon. One controlled Stage E capture contained a full 186-byte `0x04` frame whose nonce and 42 proof words independently verified against the submitted work. See the [ASIC execution path](../reverse-engineering/asic-architecture.md).
+
