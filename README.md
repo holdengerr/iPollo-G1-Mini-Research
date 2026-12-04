@@ -11,7 +11,7 @@ This repository documents:
 - observed UART protocol behavior between the host board and the mining hardware
 - reverse-engineered findings from captures, firmware inspection, and board photos
 
-This repository does not document custom miners, live patches, tuning images, or release engineering for replacement software.
+This repository does not publish custom miners, live patches, tuning images, or release engineering for replacement software. Controlled custom-firmware results are cited only when they establish stock hardware behavior.
 
 ## Current high-confidence findings
 
@@ -21,10 +21,12 @@ This repository does not document custom miners, live patches, tuning images, or
 - The mining path uses a **4,000,000 baud 8N1 UART** between the host board and the mining side.
 - The stock software stack is OpenWrt-based and integrates `cgminer` with an external MCU firmware path.
 - PMBus-like regulator control and telemetry behavior is present in the MCU firmware.
+- The mining-side MCU exposes a global ASIC work/RUN/READY/result interface and 16 paired logical setup positions.
+- A controlled custom A4-phase path staged one Grin work frame and returned an independently verified 42-edge proof through that interface. Earlier stock-compatible startup had already run, so this does not establish cold-boot independence.
 
 ## Provisional findings
 
-Some details in this repository remain provisional. Where possible, pages separate **Confirmed**, **Inferred**, and **Unknown** statements explicitly.
+Nano Labs identifies the G1 Mini accelerator family as Cuckoo 1.0 and describes a proprietary high-bandwidth memory design. The Mini's physical engine count, memory-channel count, graph-memory capacity, die arrangement, and mapping of the 16 setup positions remain unresolved. Pages separate **physical observations**, **instruction evidence**, **manufacturer statements**, **interpretations**, and **unknowns**.
 
 ## Documentation map
 
@@ -39,6 +41,7 @@ Some details in this repository remain provisional. Where possible, pages separa
 
 - [Host board](docs/hardware/host-board.md)
 - [Hash board](docs/hardware/hash-board.md)
+- [G22 package and memory topology](docs/hardware/asic-package-and-memory.md)
 - [Power delivery](docs/hardware/power-delivery.md)
 - [Connectors and headers](docs/hardware/connectors-and-headers.md)
 - [Bill of materials](docs/hardware/bill-of-materials.md)
@@ -62,9 +65,12 @@ Some details in this repository remain provisional. Where possible, pages separa
 
 - [Methodology](docs/reverse-engineering/methodology.md)
 - [Confirmed findings](docs/reverse-engineering/confirmed-findings.md)
+- [ASIC architecture and dataflow](docs/reverse-engineering/asic-architecture.md)
+- [ASIC register atlas](docs/reverse-engineering/asic-register-atlas.md)
 - [Open questions](docs/reverse-engineering/open-questions.md)
 
 ## Appendices
 
 - [Terminology](docs/appendices/terminology.md)
 - [Source evidence](docs/appendices/source-evidence.md)
+

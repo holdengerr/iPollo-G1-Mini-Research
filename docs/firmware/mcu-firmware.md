@@ -40,3 +40,8 @@ This logic is driven by a no-progress watchdog on a mining progress counter rath
 
 - Decompiled MCU control loop shows explicit increment/hold/decrement behavior.
 - Voltage-control and telemetry paths are visible in firmware helper calls and confirmed by temporary probe images.
+
+## ASIC control path
+
+The pinned G-2.54 application contains an A4 mode path with shared reset/gating, 16 paired logical A/B setup positions and global mode setup. For each valid work frame it stages a register-mapped descriptor, uses a global RUN request, polls result READY, and reads a nonce and 42 proof words. A custom image physically reproduced the A4-phase setup and returned a mathematically valid Grin proof for one exact work frame; it remained dependent on earlier stock-compatible startup. These results establish the **firmware-visible** execution interface, not a physical count of engines or memory channels. See the [architecture walkthrough](../reverse-engineering/asic-architecture.md) and [register atlas](../reverse-engineering/asic-register-atlas.md).
+

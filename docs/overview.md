@@ -19,9 +19,10 @@ The iPollo G1 Mini is a small Grin-focused mining device built around a Linux-ca
 
 **Unknown**
 
-- Exact ASIC part identity
+- Exact silicon revision and internal topology of the photographed G22 package
 - Whether all apparent board-to-board connector positions are populated in other variants
 - Full meaning of every UART result-frame field
+- Physical meaning of the 16 paired ASIC register positions; memory capacity, channel count and compute-engine count
 
 ## Major subsystems
 
@@ -29,6 +30,7 @@ The iPollo G1 Mini is a small Grin-focused mining device built around a Linux-ca
 - **Mining-side logic**: separate MCU firmware and ASIC-side UART result/status behavior
 - **Power delivery**: external 12 V supply, onboard DC-DC stages, PMBus-like regulator control
 - **Protocol layer**: framed serial protocol with work, status, result, ACK/NACK, and algorithm-select traffic
+- **ASIC execution interface**: shared setup, 16 paired logical configuration positions, global work staging, RUN, progress, READY and a nonce plus 42-word proof output
 
 ## Where to read next
 
@@ -37,3 +39,6 @@ The iPollo G1 Mini is a small Grin-focused mining device built around a Linux-ca
 - [Stock software overview](firmware/stock-software-overview.md)
 - [UART protocol](protocols/uart-protocol.md)
 - [Confirmed findings](reverse-engineering/confirmed-findings.md)
+- [ASIC architecture and dataflow](reverse-engineering/asic-architecture.md)
+- [G22 package and memory topology](hardware/asic-package-and-memory.md)
+

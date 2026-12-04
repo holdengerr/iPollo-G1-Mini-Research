@@ -4,7 +4,7 @@ This page lists the currently documented frame types with concrete examples.
 
 ## `0x00` Work frame
 
-Direction: host -> ASIC
+Direction: host -> mining-side MCU
 
 ```text
 ff 55 00 00 | pre_pow | nonce/work id | CRC
@@ -14,7 +14,7 @@ Purpose: carries job data from the host to the mining side.
 
 ## `0x01` Work-response frame
 
-Direction: ASIC -> host
+Direction: mining side -> host
 
 ```text
 ff 55 01 00 a1 a1 fd 30
@@ -28,7 +28,7 @@ Observed meanings:
 
 ## `0x02` Algorithm-select frame
 
-Direction: host -> ASIC
+Direction: host -> mining-side MCU
 
 ```text
 ff 55 02 00 a3 a3 ...
@@ -42,7 +42,7 @@ Observed meanings:
 
 ## `0x03` Status frame
 
-Direction: ASIC -> host
+Direction: mining side -> host
 
 ```text
 ff 55 03 00 17 11 03 28
@@ -52,7 +52,7 @@ Observed meaning: two-byte temperature field. The example above was interpreted 
 
 ## `0x04` Result frame
 
-Direction: ASIC -> host
+Direction: mining side -> host
 
 ```text
 ff 55 04 00 | result nonce/id | proof data | CRC
@@ -66,7 +66,7 @@ Observed behavior:
 
 ## `0x05` ACK/NACK frame
 
-Direction: host -> ASIC
+Direction: host -> mining-side MCU
 
 ```text
 ff 55 05 00 a5 a5 bb 81
@@ -79,3 +79,4 @@ ff 55 05 00 f5 f5 ef cb
 ## Evidence
 
 - Frame examples above come from passive captures and stock parser analysis.
+

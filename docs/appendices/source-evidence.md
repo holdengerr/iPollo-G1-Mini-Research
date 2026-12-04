@@ -44,3 +44,14 @@ This appendix maps major claims to the kind of evidence behind them.
 
 - Not every raw artifact used during investigation is published in this repo.
 - Where unpublished intermediate material was used, the claim is still limited to what could be verified directly from a stock file, capture, or board observation.
+
+## ASIC architecture evidence (December 2026)
+
+| Claim | Evidence and boundary |
+| --- | --- |
+| Sixteen paired A/B setup positions | Original G-2.54 instruction inventory and 817-store initializer reproduction in local `outputs/g1mini-asic-bank-investigation-20261129/`; this is a logical register count. |
+| Global work/RUN/READY/result path | Original G-2.54 reconstruction in local `outputs/g1mini-mcu-reconstruction-05-runtime/`, Stage E exact candidate and saved run receipts in `outputs/parallel-engineering/`. Individual ASIC bus cycles were not externally probed. |
+| Valid proof through custom A4-phase path | Saved Stage E work frame, full result frame, independent Cuckatoo32 verification and witness receipts in `outputs/parallel-engineering/hardware/analysis/stage-e-v2-proof/`; one pinned work vector, with stock-compatible early startup. |
+| Cuckoo 1.0 high-bandwidth memory family | [Nano Labs Form 20-F](https://ir.nano.cn/static-files/fbb27964-5eda-4a74-b2a2-b21bf528042a#page=62), a manufacturer disclosure; no Mini capacity or physical channel count is supplied. |
+| One visible G22 package and separate host DDR3 | Board photographs and local `outputs/g1mini-physical-asic-topology-consolidated/`. Exterior package photography does not reveal internal dies. |
+
