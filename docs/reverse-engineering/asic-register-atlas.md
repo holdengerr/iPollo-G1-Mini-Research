@@ -24,9 +24,23 @@ PCs identified as **saved** use the local Ghidra `ram:` convention; subtract `0x
 
 The bank initializer performs 817 word stores per invocation: one shared store, 752 A stores and 64 B stores, with 48 timer waits and 16 software spins. These are **firmware operation counts**, not installed channel or engine counts. Its paired 16-position layout does not map a position to a memory die, physical link, compute engine or board location.
 
+## Indexed-group interpretation
+
+The same constants are written to every `i=0..15` position. Confidence below refers to the proposed **purpose**; the decoded stores and their order have stronger instruction evidence.
+
+| Group | Demonstrated sequence | Supported interpretation | Contradiction or gap |
+| --- | --- | --- | --- |
+| `B_i+0x004` | `0x010b0001` before A, then `0` in the all-B second pass. | A per-position bracket or gate is plausible; exact enable/reset meaning is **low confidence**. | No per-position status poll. The tempting STM32MP1 PHY PIR mapping reserves some bits set by the Mini value. |
+| `A_i+0x800/804/850/b38` | Temporary `+0x800` value, wait, later clear and `+0x804=0x100000`; `+0x850=0x4444`. | Staged phase or latch selection is **medium confidence**; electrical function remains **low**. | No readback or correlated physical signal. |
+| `A_i+0x80c..954` | Repeated packed narrow values, including 7-bit slot patterns and four-register groups. | Timing/alignment coefficients, possibly memory-facing, are **plausible**. | The same packing can serve custom compute routing. Compared published delay maps place fields at different offsets. |
+| `A_i+0xad0/ad4` | Coordinated first values followed by second values. | Parameter staging is **medium confidence**; physical function is **low**. | No observed latch event between the pairs; one candidate AMD map makes `+0xad4` read-only. |
+| `A_i+0x300/304/308`, `+0x008` | Two `+0x300` zero-to-one transitions under changed settings, with waits and `+0x008` changing from `1` to `4`. | Staged apply/activation is **medium confidence**. | No training-complete observation; an AMD map has a read-only word at a Mini write offset. |
+| `B_i+0x008/058` | Written only after every A first pass, following B clear. | Final coordination/configuration is **medium confidence** for order and **low** for function. | No final B trigger or feedback. |
+
+This is a fixed programming recipe, not a firmware adaptive-training loop: the routine does not read a per-index result and alter its next value. Hardware may have autonomous training, but the current evidence does not show its completion or assign it to these positions.
+
 ## Third-party IP comparisons
 
 Published DDR controller/PHY material from ST, AMD, NXP and Rockchip has isolated offset or value similarities, and a [Gaisler delay datasheet](https://amstel.estec.esa.int/tecedm/ipcores/FTADDR-Datasheet_v1.pdf) has comparable packed 7-bit slots. The Mini sequences fail a direct-match test requiring multiple offsets, field definitions, access permissions, constants **and** control/status order. For examples, [STM32MP1 DDR register definitions](https://github.com/ARM-software/arm-trusted-firmware/blob/master/include/drivers/st/stm32mp1_ddr_regs.h) do not permit some Mini B opening bits in the corresponding PHY word, while [AMD DDRC](https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/DDRC-Module) would make some Mini writes land on read-only locations. The matches support a possible *class* of function, not an IP identity.
 
 The local evidence and reproducer are `outputs/g1mini-mcu-reconstruction-03-direct/`, `outputs/g1mini-asic-bank-investigation-20261129/`, and `outputs/asic-architecture-research/register-atlas/`. The Stage E result establishes that the full prescribed A4 setup path can precede a valid proof on its tested boot history; it does not isolate an individual register's contribution.
-
