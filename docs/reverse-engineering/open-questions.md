@@ -22,6 +22,7 @@ This page tracks the main unresolved technical questions.
 - What is the exact MCU model?
 - What is the complete mapping for all PMBus-like device addresses and rails?
 - How much of the mining-side adaptive behavior depends on ACK/NACK versus watchdog progress counters?
+- Which operation in the stock timer-3 service sequence maintains custom application execution, and what is the physical role of bit 11 at `0x4f000004`? The A4-only service candidate remained active through +24 seconds; the no-service control lost its custom marker by +12 seconds. The sequence includes pending/ACK handling, timer-control writes and a bit-11 toggle, so this comparison does not isolate any one operation or prove a reset mechanism.
 
 ## Board variants
 
