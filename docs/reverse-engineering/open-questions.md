@@ -32,11 +32,11 @@ This page tracks the main unresolved technical questions.
 - What exactly does the progress word `0x41000030` count or report, and can its changes be tied to one hardware phase?
 - Does READY bit 0 latch a stable 44-word result snapshot until the firmware clears it?
 - Which ASIC-internal operations turn the staged Grin work into a nonce and 42-edge cycle? The verified proof establishes the external behavior, not the internal graph pipeline.
-- Can a second **distinct** work vector reproduce independently attributed work-to-proof behavior under the qualified A4 path?
+- Can a second **distinct** work vector reproduce independently attributed work-to-proof behavior under the qualified A4 path? Two distinct live pool frames have reached the experimental custom path without a proof; the second returned from RUN and then reported a generic software run failure. The exact post-RUN cause remains unresolved.
 
 
 ## Distinguishing physical topology
 
 - Is any original G22 A/B status or error field readable per index? A documented field is needed before using a readback to label a physical resource.
 - Would non-destructive imaging of a matching spare package resolve logic and memory die boundaries? Even a clear image would not assign an A/B index to a die or channel.
-- Does a different-pre-pow work frame produce a new attributed G22 proof? A saved offline vector rejects the prior Stage E proof, but no second physical G22 result exists.
+- Does a different-pre-pow work frame produce a new attributed G22 proof? A saved offline vector rejects the prior Stage E proof, and two distinct physical launches have produced no second proof.

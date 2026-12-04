@@ -33,5 +33,6 @@ This page collects the highest-confidence results only.
 - Stock G-2.54 MCU instructions configure 16 paired **logical register positions** during A4 setup. Their physical meaning and active resource count are unverified.
 - The firmware stages 64 work words, writes the global RUN register, waits on a result-ready bit, and reads two nonce words plus 42 proof words. See the [ASIC architecture](asic-architecture.md) and [register atlas](asic-register-atlas.md).
 - In one controlled Stage E hardware run, the custom A4-phase path returned a complete 186-byte result that an independent Cuckatoo32 verifier accepted for the exact submitted work. The earlier stock-compatible startup still ran; this does not establish a cold ASIC boot or individual bus-cycle capture.
+- In a later distinct live-work diagnostic, independent witnesses established that the custom MCU's ASIC RUN store returned, then its software reported `FULL_WORK_RUN_FAILED` before any proof frame. This does not identify the ASIC failure mode or establish accepted custom mining.
 - Nano Labs identifies the G1 Mini's accelerator family as Cuckoo 1.0 and describes a proprietary high-bandwidth memory design. This is a **manufacturer statement**, not a measured Mini memory geometry. [Nano Labs Form 20-F](https://ir.nano.cn/static-files/fbb27964-5eda-4a74-b2a2-b21bf528042a#page=62).
 
