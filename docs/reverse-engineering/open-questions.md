@@ -34,3 +34,9 @@ This page tracks the main unresolved technical questions.
 - Which ASIC-internal operations turn the staged Grin work into a nonce and 42-edge cycle? The verified proof establishes the external behavior, not the internal graph pipeline.
 - Can a second **distinct** work vector reproduce independently attributed work-to-proof behavior under the qualified A4 path?
 
+
+## Distinguishing physical topology
+
+- Is any original G22 A/B status or error field readable per index? A documented field is needed before using a readback to label a physical resource.
+- Would non-destructive imaging of a matching spare package resolve logic and memory die boundaries? Even a clear image would not assign an A/B index to a die or channel.
+- Does a different-pre-pow work frame produce a new attributed G22 proof? A saved offline vector rejects the prior Stage E proof, but no second physical G22 result exists.

@@ -44,6 +44,12 @@ The photographed board shows one lidded G22 package, a 27 MHz-marked Y1, local N
 
 Nano Labs states that Cuckoo 1.0 has a proprietary high-bandwidth memory chip and bandwidth up to 2.27 Tbps. Its broad Nano FPU diagram depicts cores, a Smart-NoC and memory controller. These are useful manufacturer-level constraints; the filing supplies no address-to-block mapping for the Mini. See [Nano Labs' 2025 Form 20-F](https://ir.nano.cn/static-files/fbb27964-5eda-4a74-b2a2-b21bf528042a#page=62) and [its Nano FPU architecture discussion](https://ir.nano.cn/static-files/5e815ac6-17d1-46c2-a609-4ba01e4dd15b#page=120).
 
+## Algorithmic stages versus observed hardware
+
+A valid Cuckatoo32 result requires 42 returned edge indices to form a cycle for the submitted pre-pow and returned nonce. [Grin's PoW description](https://github.com/mimblewimble/grin/blob/master/doc/pow/pow.md) and [John Tromp's Cuckoo reference](https://github.com/tromp/cuckoo) describe generation, trimming and cycle finding as algorithmic approaches. The G22 record exposes none of those as separately named physical stages. It exposes one global RUN/READY/result path, without an A/B index in the job or proven result tag. See the [internal topology hypotheses](internal-topology.md) and [experiment priorities](topology-experiments.md).
+
+An archived **different-pre-pow** work frame has a valid offline GPU fixture proof; the Stage E proof fails verification against that different work. This supplies a mathematically discriminating future work challenge, not a second G22 execution or evidence of A/B physical topology.
+
 ## Strongest model and what remains open
 
 The best supported model is a memory-intensive Grin work engine behind a global controller, with a repeated A/B setup interface that may configure memory-facing timing, alignment, calibration, or another repeated datapath. The packed narrow fields and staged writes make a PHY/controller interpretation plausible, but no checked public IP map matches the offset set, values, access order and control sequence as a whole. A single matching constant does not establish IP identity.
@@ -53,4 +59,3 @@ Missing evidence: an original G22 register specification or per-position diagnos
 ## Saved evidence
 
 The detailed instruction/site inventories and archived hardware receipts remain in the local project workspace, not in this research repository: `outputs/g1mini-asic-bank-investigation-20261129/`, `outputs/g1mini-mcu-reconstruction-05-runtime/`, `outputs/g1mini-global-asic-control-investigation/`, `outputs/parallel-engineering/hardware/analysis/stage-e-v2-proof/`, and `outputs/asic-architecture-research/`. The [source-evidence appendix](../appendices/source-evidence.md) explains this distinction.
-

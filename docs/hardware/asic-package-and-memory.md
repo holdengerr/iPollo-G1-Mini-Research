@@ -10,7 +10,7 @@ The separate black H3 host board has an SK hynix DDR3 device. It is Linux host R
 
 ## What the manufacturer says
 
-Nano Labs identifies the G1 Mini as a Cuckoo 1.0 product. Its [2025 Form 20-F](https://ir.nano.cn/static-files/fbb27964-5eda-4a74-b2a2-b21bf528042a#page=62) calls Cuckoo 1.0 a 22 nm Nano FPU 1.0 design equipped with a proprietary high-bandwidth memory chip and quotes bandwidth **up to** 2.27 Tbps. The broader Nano FPU description depicts FPU cores, a Smart-NoC, an HBM 3D controller and HBM 3D memory ([2022 filing](https://ir.nano.cn/static-files/5e815ac6-17d1-46c2-a609-4ba01e4dd15b#page=120)). This is a manufacturer architecture description, not a register-to-die map or G22 package drawing. The filing does not give Mini-specific memory capacity, channel count, engine count or physical placement.
+Nano Labs identifies the G1 Mini as a Cuckoo 1.0 product. Its [2025 Form 20-F](https://ir.nano.cn/static-files/fbb27964-5eda-4a74-b2a2-b21bf528042a#page=62) calls Cuckoo 1.0 a 22 nm Nano FPU 1.0 design equipped with a proprietary high-bandwidth memory chip and quotes bandwidth **up to** 2.27 Tbps. A [manufacturer-posted account of the December 2020 G1 Mini launch](https://ipolloglobal.medium.com/ipollo-new-product-launch-event-jack-cui-talked-about-cuckoo-chips-strong-hashrate-wide-c25da7d44cbb) calls the then-current Cuckoo technology **FPU-2D**, with FPU-3D described as future. Nano Labs' [2022 SEC filing](https://www.sec.gov/Archives/edgar/data/1872302/000119312522180222/d33263df1a.htm) also names FPU-2D for Cuckoo 1.0. These are technology-generation names, not measured package geometry or proof against stacked memory. The broader Nano FPU description depicts FPU cores, a Smart-NoC, an HBM 3D controller and HBM 3D memory ([2022 filing](https://ir.nano.cn/static-files/5e815ac6-17d1-46c2-a609-4ba01e4dd15b#page=120)). That general illustration is not a register-to-die map or G22 package drawing. The filing does not give Mini-specific memory capacity, channel count, engine count or physical placement.
 
 ## Firmware connection and unresolved mapping
 
@@ -21,4 +21,3 @@ The best next non-destructive evidence would be an original G22 register descrip
 ## Evidence provenance
 
 The image above is an unmodified full-resolution board photo saved in the local project as `outputs/g1mini-physical-asic-topology-consolidated/photos/4-Photo-4.jpg`. Its SHA-256 is recorded in that output's manifest. The component readings and connector alignment are detailed in the local `CONSOLIDATED_TOPOLOGY.md`.
-

@@ -55,3 +55,12 @@ This appendix maps major claims to the kind of evidence behind them.
 | Cuckoo 1.0 high-bandwidth memory family | [Nano Labs Form 20-F](https://ir.nano.cn/static-files/fbb27964-5eda-4a74-b2a2-b21bf528042a#page=62), a manufacturer disclosure; no Mini capacity or physical channel count is supplied. |
 | One visible G22 package and separate host DDR3 | Board photographs and local `outputs/g1mini-physical-asic-topology-consolidated/`. Exterior package photography does not reveal internal dies. |
 
+
+## Further topology assessment
+
+| Claim | Evidence and boundary |
+| --- | --- |
+| Six A/B offsets change values during one initializer call | Reproducible last-write projection of the original 52 store sites in local `outputs/g22-internal-organization/ab-registers/`. It is software order, not physical register readback. |
+| Cuckoo 1.0 named FPU-2D generation | [iPollo's December 2020 launch account](https://ipolloglobal.medium.com/ipollo-new-product-launch-event-jack-cui-talked-about-cuckoo-chips-strong-hashrate-wide-c25da7d44cbb) and [Nano Labs' SEC filing](https://www.sec.gov/Archives/edgar/data/1872302/000119312522180222/d33263df1a.htm). Neither source defines G22 package construction. |
+| No recovered position-indexed factory diagnostic | Bounded seven-bundle, older-retail and tool screen in local `outputs/g1mini-g22-factory-diagnostic-search-20261129/SEARCH_RESULTS.md`. The negative result is corpus-limited. |
+| Distinct work can reject the Stage E proof | Offline cross-verification of saved frames in local `outputs/g22-internal-organization/execution-experiments/`. No second physical G22 work result is claimed. |

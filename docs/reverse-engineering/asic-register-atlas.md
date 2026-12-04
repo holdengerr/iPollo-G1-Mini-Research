@@ -39,6 +39,21 @@ The same constants are written to every `i=0..15` position. Confidence below ref
 
 This is a fixed programming recipe, not a firmware adaptive-training loop: the routine does not read a per-index result and alter its next value. Hardware may have autonomous training, but the current evidence does not show its completion or assign it to these positions.
 
+## Transient writes versus final software values
+
+A reproducible projection of the original store-site inventory shows 52 static store sites: one shared, 47 A and four B. Across 16 positions these execute 817 stores to 641 distinct numeric addresses. Six indexed offsets receive **different values** within one invocation:
+
+| Offset | Values in software order | What it constrains |
+| --- | --- | --- |
+| A `+0x008` | `1 → 4` | A final value of 4 hides a prior state. |
+| A `+0x300` | `0 → 1 → 0 → 1` | Two zero-to-one transitions are issued; exact command meaning is unknown. |
+| A `+0x800` | `0x780 → 0` | The early value may have a lasting latched effect despite the later zero. |
+| A `+0xad0` | `0x01008040 → 0x0365b2d9` | Both packed-value phases are part of the recipe. |
+| A `+0xad4` | `0x40 → 0xd9` | Changes with A `+0xad0`; no intervening status read explains the coupling. |
+| B `+0x004` | `0x010b0001 → 0` | All 16 nonzero B writes precede every B zeroing write. |
+
+Three further A offsets receive same-value repeats: `+0x80c`, `+0x304`, and `+0x308`. This is a **last software write** analysis, not hardware readback: the target may latch, self-clear, alias or broadcast. All positions receive the same constants; the MCU does not adapt this recipe from per-position feedback. [Internal topology assessment](internal-topology.md).
+
 ## Third-party IP comparisons
 
 Published DDR controller/PHY material from ST, AMD, NXP and Rockchip has isolated offset or value similarities, and a [Gaisler delay datasheet](https://amstel.estec.esa.int/tecedm/ipcores/FTADDR-Datasheet_v1.pdf) has comparable packed 7-bit slots. The Mini sequences fail a direct-match test requiring multiple offsets, field definitions, access permissions, constants **and** control/status order. For examples, [STM32MP1 DDR register definitions](https://github.com/ARM-software/arm-trusted-firmware/blob/master/include/drivers/st/stm32mp1_ddr_regs.h) do not permit some Mini B opening bits in the corresponding PHY word, while [AMD DDRC](https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/DDRC-Module) would make some Mini writes land on read-only locations. The matches support a possible *class* of function, not an IP identity.
