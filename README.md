@@ -53,6 +53,7 @@ Nano Labs identifies the G1 Mini accelerator family as Cuckoo 1.0 and describes 
 - [OpenWrt layout](docs/firmware/openwrt-layout.md)
 - [cgminer integration](docs/firmware/cgminer-integration.md)
 - [MCU firmware](docs/firmware/mcu-firmware.md)
+- [G22 loader tail comparator](docs/firmware/loader-tail-comparator.md)
 
 ## Protocols
 

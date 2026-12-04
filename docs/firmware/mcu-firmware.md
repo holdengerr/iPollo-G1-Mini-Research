@@ -2,6 +2,8 @@
 
 This page covers the stock mining-side MCU firmware family, including `Mini-G22` images and loader variants.
 
+A controlled [loader-tail comparison](loader-tail-comparator.md) independently read the patched tail's marker after retaining the original loader setup and checksum publications. A compact source-owned entry's marker was not observed in a different transfer envelope. The result qualifies visible post-stock loader-context publication, while the exact necessary setup and cold-boot independence remain unresolved.
+
 ## Confirmed
 
 - The mining side uses a separate MCU firmware path from the Linux host userspace.
@@ -47,7 +49,9 @@ The pinned G-2.54 application contains an A4 mode path with shared reset/gating,
 
 Two later bounded tests on distinct live pool work frames did **not** return a proof. The second test retained independent, timestamped I²C witnesses: the custom MCU reached its exact ARM state, received one 260-byte CMD00, returned from the ASIC RUN store (`0x4db90001` at +1.004 s), then published its generic work-run failure (`0x4db80105` at +4.010 and +8.011 s). The latter is a software wrapper status, not an ASIC error code; it does not distinguish a READY poll timeout from another post-RUN failure. No CMD04, ACK, pool submission or accepted share occurred in either test. Original mining was restored on the same host boot after each, with accepted shares advancing. The result establishes a second distinct work launch, **not** a second verified ASIC proof or a custom-mining performance result.
 
-The reconstructed stock host issues a fresh work set when job identity, prepow or difficulty changes, without waiting for a proof from the previous work. The current experimental custom MCU instead waits synchronously for READY and parks on a run failure. This difference is a concrete limit on continuous mining, regardless of whether the latest failure was a timeout. The later roughly five-second CMD03 status cadence and eventual return of the original loader-CRC word are compatible with stock-compatible execution becoming visible again; no reset mechanism or reset cause was independently captured.
+The reconstructed stock host issues a fresh work set when job identity, prepow or difficulty changes, without waiting for a proof from the previous work. The earlier synchronous experimental custom MCU instead waited for READY and parked on a run failure. This was a concrete limit on that version, regardless of whether its latest failure was a timeout. The later roughly five-second CMD03 status cadence and eventual return of the original loader-CRC word were compatible with stock-compatible execution becoming visible again; no reset mechanism or reset cause was independently captured.
+
+Subsequent asynchronous custom firmware and host revisions addressed the synchronous waiting limit and produced several exact-work verified pool-accepted shares in bounded live windows. See the [sustained custom results](../reverse-engineering/sustained-custom-rescue-results.md) for the later evidence and its attribution limits.
 
 ## Raw sensor status and thermal threshold evidence
 
