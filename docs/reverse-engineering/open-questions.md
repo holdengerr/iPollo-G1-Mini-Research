@@ -9,6 +9,7 @@ This page tracks the main unresolved technical questions.
 - Do the 16 paired A/B register positions map to physical links, logical partitions, repeated controller views, or another structure?
 - Which original per-position diagnostic or register specification can identify the A/B fields and control transitions?
 - Which clock domains does the 27 MHz-marked board component feed?
+- Which physical domains, if any, do the two `0x400001xx` control triplets govern? The [stock-order reassertion screen](clock-control-reassertion-screen.md) establishes that guarded writes preceded valid work, but it did not measure a clock or identify a divider, mux or downstream net.
 - Are all exposed connector/header positions used in other product variants?
 
 ## UART protocol
@@ -41,4 +42,3 @@ This page tracks the main unresolved technical questions.
 
 - Is any original G22 A/B status or error field readable per index? A documented field is needed before using a readback to label a physical resource.
 - Would non-destructive imaging of a matching spare package resolve logic and memory die boundaries? Even a clear image would not assign an A/B index to a die or channel.
-- Does a different-pre-pow work frame produce a new attributed G22 proof? A saved offline vector rejects the prior Stage E proof. Two distinct live pool CMD00 frames produced no second proof; only the later diagnostic independently confirmed that the ASIC RUN store returned.
