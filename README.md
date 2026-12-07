@@ -70,6 +70,7 @@ Nano Labs identifies the G1 Mini accelerator family as Cuckoo 1.0 and describes 
 - [Internal topology hypotheses](docs/reverse-engineering/internal-topology.md)
 - [Topology experiment priorities](docs/reverse-engineering/topology-experiments.md)
 - [ASIC register atlas](docs/reverse-engineering/asic-register-atlas.md)
+- [Custom proof-delivery ledger](docs/reverse-engineering/custom-proof-delivery-ledger.md)
 - [Open questions](docs/reverse-engineering/open-questions.md)
 
 ## Appendices
