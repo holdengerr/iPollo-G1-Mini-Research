@@ -10,6 +10,8 @@ This page covers external power, onboard distribution, and regulator telemetry b
 - MCU firmware programs regulator targets through PMBus-like register writes.
 - Firmware readback uses regulator register `0x8b` for voltage telemetry.
 
+The [ISL68127 datasheet](https://www.renesas.com/en/document/dst/isl68127-datasheet) defines `0x21` as a configured output target and `0x8b` as the regulator controller's reported output. A target value is not a measured voltage. Even a successful `0x8b` read is controller telemetry rather than an independent measurement at the G22 package. The current 2100 MHz displayed profile uses a configured 1480 mV Vddr target and 1060 mV Vcore; the reviewed current-profile record does not establish a valid Vddr `0x8b` readback. Older saved readbacks near 1280 and 1300 mV were taken at different operating profiles and cannot fill that gap.
+
 ## PMBus-like regulator behavior
 
 ### Confirmed register roles
@@ -40,6 +42,7 @@ Probe firmware work showed plausible loaded values such as:
 | Core rail | `48.6..52.9 A` | about `52 W` |
 
 These values were observed through temporary MCU probe firmware rather than the stock Linux userspace.
+They are historical rail observations, not current-profile wall-power or profitability measurements.
 
 ## Inferred
 
