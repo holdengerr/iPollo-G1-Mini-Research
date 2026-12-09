@@ -44,6 +44,8 @@ Probe firmware work showed plausible loaded values such as:
 These values were observed through temporary MCU probe firmware rather than the stock Linux userspace.
 They are historical rail observations, not current-profile wall-power or profitability measurements.
 
+A bounded custom-MCU screen later kept the host-visible regulator bridge responding after A4 and three work acceptances. Its cached 1060 mV core value was controller telemetry, not a direct voltage measurement or a mining-performance result. The earlier custom foreground had produced a runtime monitor failure after passing prework checks. See the [post-A4 mailbox evidence](../reverse-engineering/post-a4-rail-mailbox.md) for the paired observations and their limits.
+
 ## Inferred
 
 - The measured PMBus power does not represent total wall power; it likely excludes host-board consumption, fan power, and conversion loss.

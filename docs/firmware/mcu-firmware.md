@@ -53,6 +53,8 @@ The reconstructed stock host issues a fresh work set when job identity, prepow o
 
 Subsequent asynchronous custom firmware and host revisions addressed the synchronous waiting limit and produced several exact-work verified pool-accepted shares in bounded live windows. See the [sustained custom results](../reverse-engineering/sustained-custom-rescue-results.md) for the later evidence and its attribution limits.
 
+The custom A4 foreground also needs to preserve host-facing regulator-bridge service when Linux relies on it for runtime rail checks. A 60-second version without that service produced a post-A4 monitor failure; a separately versioned mailbox-serving foreground retained a valid bridge sample after three distinct work acceptances. The different run conditions prevent a single-cause claim. See the [post-A4 mailbox evidence](../reverse-engineering/post-a4-rail-mailbox.md).
+
 ## Raw sensor status and thermal threshold evidence
 
 The original firmware's calibrated ADC path samples two sensor inputs. Its first sample is packed into four decimal BCD nibbles and sent in CMD03 bytes 4–5. The second is compared as a packed word against `0x1650` and `0x1951` in the original protection logic; the hot branch invokes the original clock-control action and requests recovery. Those comparisons are firmware behavior. The inputs' physical locations, temperature units and electrical effect of the clock-control action remain unresolved.
