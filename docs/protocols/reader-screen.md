@@ -69,3 +69,27 @@ The guard recorded a failed rail check 113.33 seconds after the second fixed end
 ### Serial ownership observation
 
 During the second interrupted beta run the controller sampled two processes holding the same serial port. The extra process was absent at the next check about 30 seconds later. The controller had stopped sampling, and the guard later requested termination after a heartbeat timeout. A Linux pseudo-terminal test under ARM emulation showed that the shipped Lua and musl combination left the serial descriptor open in child shells invoked by both Lua command interfaces. Adding close-on-exec to the file mode removed that inheritance after program startup and preserved bidirectional traffic in the parent. This test does not identify the transient process on the physical miner. A child can still hold the descriptor briefly before it starts the new program. An independently opened port would also remain possible. Keep the exclusive ownership check in place.
+
+## Matched reader screen with close-on-exec
+
+One fresh pair ran in beta-first order. Both readers used the same close-on-exec mode on the serial port and the same observer, startup checks, 240-second warmup and 900-second scoring duration. The host boot, MCU profile and guard rules stayed the same. Each arm observed 31 distinct core updates at 1060 mV. The minimum fan speed was 2475 RPM in both. Peak reported chip temperatures were 59.06 and 59.05 °C respectively.
+
+| Reader | Fixed work | Work/min | Work including warmup | Seconds including preparation | Work/min including preparation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Instrumented beta.1 | 25 | 1.667 | 30 | 1193.49 | 1.508 |
+| Instrumented corrected + 12 s refresh | 29 | 1.933 | 37 | 1193.89 | 1.859 |
+
+The fixed ratio was **1.160**. The exact conditional 95% interval was **0.656 to 2.065** assuming independent Poisson counts. For equal exposure, condition on 54 events, invert both binomial tails for the corrected fraction p with 29 successes and transform each limit to p/(1−p). Each accepted unit had difficulty one. Both windows had zero rejects, repeats, unknowns, abandoned submissions and pending submissions at either boundary. A single pair leaves block variability and order effects unresolved. It establishes no sustained improvement.
+
+For the preparation-inclusive columns the clock starts before waiting for a fresh rail update and ends at the fixed endpoint. Waiting and cooling can overlap operation of the preceding reader. The two arm exposures exclude 86.47 seconds between the first fixed end and the second preparation start. The beta counter rose from 30 to 32 by the final pre-stop check. These two additional credits appear only in the combined total of 69 observed units over 2473.85 seconds, or 1.674/min. Cross-process uniqueness and credit after the last pre-stop sample are unresolved.
+
+### Delivery observations
+
+| Through final sample of each arm | Complete result frames | Good result replies | Bad result replies | Resyncs | Duplicate classifications | Unique accepts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Beta | 30 | 30 | 13 | 28 | 0 | 30 |
+| Corrected | 54 | 54 | 0 | 0 | 17 | 37 |
+
+These are cumulative host counters through the first samples after the fixed endpoints, including warmup. Both recorded zero status CRC errors and zero reconnects. All 17 corrected duplicate classifications appeared in just two intervals between samples. In the first, five more results coincided with four duplicates, one additional accept and one additional work send. In the second, 14 more results coincided with 13 duplicates and one more accept. The work-send counter stayed at 67. These deltas do not identify which results repeated or establish a particular MCU retry, work replacement or acknowledgment failure.
+
+If the mapping and duplicate decisions are correct, all distinct decoded results in these samples already have corresponding credit. Even if all 54 corrected frames were independently eligible for one unit each, the ceiling on this particular decoded set would be 2.714 units/min over the preparation-inclusive exposure. It would take 62 units to reach 3.1075/min in that time. This calculation imposes no upper bound on earlier pipeline stages, different work scheduling, future windows or the physical device.
