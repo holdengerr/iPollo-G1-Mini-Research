@@ -45,3 +45,27 @@ A useful bound applies after decoding. Each first-screen arm had 29 complete res
 The corrected reader launched with the original MCU profile about 200 seconds after the guard stop. Over 271.34 seconds from the recovery launch request, 18 samples showed the same UART owner and three distinct rail updates at 1060 mV. The pool accepted seven distinct difficulty-one submissions, with no rejects or reader resynchronizations. Peak reported chip temperature was 57.78 °C and minimum fan speed was 2475 RPM.
 
 The two processes recorded 33 units in 1234.81 seconds from the initial service stop to the last recovery sample, or 1.603 units per minute including the outage. This is a mixed operational interval. Duplicate tracking was local to each process. The campaign has no matched wall-energy measurement.
+
+## Two completed recovery windows
+
+Two later runs of the corrected reader with 12-second refresh completed the same 240-second warmup and 900-second scoring schedule. In both cases the preceding beta arm was interrupted. The first interruption involved timing of a rail observation. The second involved an extra UART holder. Neither beta arm has a complete score. These recovery windows are useful for checking accounting and planning sample sizes. They cannot estimate a treatment effect.
+
+| Corrected reader | 15 successive one-minute credits | Fixed credit | Credit/min | Conditional 95% interval per minute |
+| --- | --- | ---: | ---: | ---: |
+| First recovery | 3, 3, 2, 2, 0, 3, 3, 3, 4, 1, 2, 2, 1, 2, 1 | 32 | 2.133 | 1.459 to 3.012 |
+| Second recovery | 3, 3, 3, 1, 2, 1, 0, 1, 5, 3, 1, 2, 2, 4, 2 | 33 | 2.200 | 1.514 to 3.090 |
+
+Both windows had unit weights, no rejects, no unknown or repeated credits, no abandoned submissions and zero pending submissions at either edge. Divide each sum by 15 to reproduce the rate. For a count n the interval endpoints are the 0.025 quantile of a chi-squared distribution with 2n degrees of freedom and the 0.975 quantile with 2n + 2 degrees of freedom, each divided by 30. This assumes independent constant-rate Poisson arrivals. It excludes run-to-run variation. The second window was recovered from the same process's closed counters after a telemetry observation gap.
+
+| Through each fixed end | First recovery | Second recovery |
+| --- | ---: | ---: |
+| Credits including warmup | 37 | 36 |
+| Seconds from launch request | 1147.30 | 1147.32 |
+| Seconds from preceding guard stop | 1578.58 | 1302.67 |
+| Credits per minute including recovery downtime | 1.406 | 1.658 |
+
+The guard recorded a failed rail check 113.33 seconds after the second fixed endpoint and requested termination. A later core reading of 1060 mV cannot reconstruct the earlier failed value or its age. Both recovery runs have much lower rates once the preceding outage is counted. The fixed windows describe productive intervals only.
+
+### Serial ownership observation
+
+During the second interrupted beta run the controller sampled two processes holding the same serial port. The extra process was absent at the next check about 30 seconds later. The controller had stopped sampling, and the guard later requested termination after a heartbeat timeout. A Linux pseudo-terminal test under ARM emulation showed that the shipped Lua and musl combination left the serial descriptor open in child shells invoked by both Lua command interfaces. Adding close-on-exec to the file mode removed that inheritance after program startup and preserved bidirectional traffic in the parent. This test does not identify the transient process on the physical miner. A child can still hold the descriptor briefly before it starts the new program. An independently opened port would also remain possible. Keep the exclusive ownership check in place.
