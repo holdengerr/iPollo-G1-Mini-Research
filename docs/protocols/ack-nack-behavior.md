@@ -32,3 +32,5 @@ ff 55 05 00 f5 f5 ef cb
 ## Evidence
 
 - Stock `cgminer` decompilation shows immediate `0x05` emission in the `cmd04` receive path and no corresponding `cmd01` response path.
+
+See [queue lifecycle and reply ordering](queue-lifecycle.md) for two synthetic cases in which the host cannot observe an unsent retirement.
