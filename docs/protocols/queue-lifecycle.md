@@ -275,6 +275,16 @@ The legacy device tree groups four outputs under one `gpio-pwms` node. The [Linu
 
 An offline Vidtoo build reserves the four control outputs at the full-duty level during pin-controller initialization. A read-only attribute checks the pin functions and data registers together. The host requires this reading and separate four-channel tach feedback. A correct register reading cannot establish fan rotation. The build has no physical confirmation of cooling before probe, during controller loss or through shutdown.
 
+### Serial and regulator clocks on the Linux host
+
+On December 22 the installed Linux kernel reported a 600 MHz peripheral PLL and 200 MHz for APB2, UART1 and I²C0 on the same boot. The UART1 enable and prepare counts were both zero. I²C0 had counts of one. Mining was stopped and both ownership checks found no UART holder. These are clock framework readings while idle. They do not establish wire baud, active bus timing or the G22 timebase.
+
+An earlier OpenWrt SD boot registered the ASIC port with base baud 1,500,000 and clamped a request for 4,000,000. With the ordinary 16× UART clock relationship the earlier base baud corresponds to 24 MHz. The [H3 clock driver](https://github.com/gregkh/linux/blob/v6.12.71/drivers/clk/sunxi-ng/ccu-sun8i-h3.c) puts the UART and I²C gates on APB2. Changing this bus after either driver has computed its divisors can invalidate both sets of timings.
+
+A separate offline kernel candidate first divides the 24 MHz source by three, then selects the existing 600 MHz parent before publishing the clock provider. It checks the divider before switching. This avoids an intermediate undivided 600 MHz selection. At 200 MHz, 4 Mbaud needs a divisor of 3.125. With an integer divisor of three the predicted line rate is about 4.167 Mbaud. The [DesignWare driver](https://github.com/gregkh/linux/blob/v6.12.71/drivers/tty/serial/8250/8250_dwlib.c) checks for fractional support. Its availability on this board and the physical bit period remain unmeasured.
+
+For a 400 kHz I²C request the [Linux divider search](https://github.com/gregkh/linux/blob/v6.12.71/drivers/i2c/busses/i2c-mv64xxx.c) predicts about 384.615 kHz with this parent. The ideal minimum for 1,260 bus clocks across fourteen single-word reads would rise from 3.150 to 3.276 ms. Measure the complete operation including software and scheduling before accepting a protection deadline. This build has no physical throughput or energy result.
+
 ### Protection temperature across startup
 
 In an earlier stock run, 259 consecutive samples reported the miner alive and the guard healthy. The governor countdown changed across all 258 adjacent pairs. The core reset total changed across 38 pairs. This establishes that Linux could observe changing MCU RAM during that run. It leaves the coherence and cost of a multiword read on the custom firmware unmeasured.
