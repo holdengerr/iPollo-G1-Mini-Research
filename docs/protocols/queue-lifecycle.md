@@ -120,3 +120,20 @@ The candidate stores adjacent full-queue observation and blocked pairs together 
 Every exported event matched the corresponding suffix of the original logical trace. The model skips intervening turns in the spaced cases and advances to export opportunities after the burst. Missing prefixes remain censored. The separate hosted reader test paused transmission after eight bytes, extended or overwrote the row, and verified the remaining 48 bytes as well as the exact gap in the next packet.
 
 Application state remained 2,536 bytes. Code grew by 512 bytes. The maximum sampled burst gap between RX polls rose from 11,256 to 11,307 retired instructions in the original service benchmark. The history improves retention during the tested bursts. Sustained wire capacity is unchanged. The experiment cannot establish a mining loss rate.
+
+## Sustained export with a slow consumer
+
+A synthetic foreground ran 134,144 turns per case with nine job launches, alternating clean replacement and retained work. At one available byte per turn the regular workload contained 2,081 explicit callbacks. That includes repeated polls of a held result. The uncompressed source trace was the independent reference. Packed fixtures reconstructed each turn from committed records and compared the expanded trace with that reference. The packed overlap case below was the only exception to equality. Eight three-page freezes used 24 of the 56-byte packets. A fixed endpoint prevented an unlimited final drain.
+
+| Recording and export | Received callbacks | Missing before cursor | Still pending | Diagnostic packets |
+| --- | ---: | ---: | ---: | ---: |
+| Individual rows, two events per packet at most | 257 | 1,824 | 0 | 153 |
+| Packed poll history, same packets | 710 | 1,025 | 346 | 381 |
+| Packed history with poll runs on the wire | 2,073 | 8 | 0 | 145 |
+| Poll runs and paired extraction and enqueue storage | 2,081 | 0 | 0 | 149 |
+
+The last design combines adjacent successful extraction and enqueue callbacks in one internal row only after both have occurred. Job, result ID, turn, rescue count and the depth increment must match. They remain separate events on the wire. A poll run carries explicit endpoints for up to 64 consecutive alternating full-queue observations and blocks. This reduces the regular diagnostic traffic from 21,336 bytes for packed history to 8,344. At eight bytes per turn both designs delivered all 657 callbacks in the corresponding workload. Changing the service rate changes the polling history.
+
+The failure cases matter. One dropped run packet hid 34 callbacks in this trace. Two incomplete freezes left six complete snapshots. A late burst left 458 callbacks pending at the endpoint, including 15 outside the poll pairs. In a separate linked instruction replay, spacing polls two turns apart still lost the first 41 of 109 callbacks on the retained path. In an overlap case the older packed sender had already emitted 36 of 56 bytes on three job arrivals. Completing each frame delayed those launches by 20 turns and changed the source trace. A comparison must retain that observer effect.
+
+Native Linux with sanitizers and emulated Cortex-A7 agreed for all 64 workload, service and recorder combinations. The paired source also passed eight linked RV32I queue cases. All arrivals, acknowledgments, service rates and delays here were synthetic. No measured physical loss rate, pool gain or timing guarantee follows. A real capture needs an independent end watermark, evidence of wire delivery and a matched run with diagnostics disabled.
