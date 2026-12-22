@@ -249,9 +249,13 @@ Six adjacent repeat entries in the retained history shared one reader signature.
 
 In the paired simulation, a candidate moved the first retry from 32,768 to 8,192 foreground turns after the first complete transmission. The candidate scheduled the last retry at +65,536 turns and stopped an unresolved result at +98,304, measured from the first completed transmission. Each result had at most three sends. A late first retry could suppress the last one. The simulation used eight turns per millisecond and four bytes per turn. Neither rate has been calibrated on hardware.
 
+**Timing correction.** In 15 of the 24 original single-proof cases a temperature report took 84 simulated ms from acquisition to host selection. The fixture kept asserting a 20 ms maximum. Those cases cannot demonstrate operation within that limit. The earlier retry schedule stayed within 8 ms in all 24 cases.
+
+A separate correction kept the original retry schedule. It limited a new temperature transmission to the earlier of the existing sensor deadline and the nearest queued retry or expiry. In all 24 single-proof cases the largest observed sample delay was at most 8 ms and the recorded submission times, decisions and credits matched the original comparison. The tighter deadline can stop a stalled transmission sooner. Both architectures agreed. The table below uses this corrected control.
+
 With one proof and its entire first frame deliberately lost, submission moved forward by 3,072 simulated milliseconds. In 24 cases per schedule, native Linux and emulated Cortex-A7 agreed. Each row shows the reference submission time with a clean change at 9,250 ms.
 
-| Scripted storage delay | Original submission | Earlier retry |
+| Scripted storage delay | Corrected control | Earlier retry |
 | ---: | ---: | ---: |
 | 40 ms | 8,979 ms | 5,907 ms |
 | 100 ms | 9,039 ms | 5,967 ms |
@@ -260,3 +264,5 @@ With one proof and its entire first frame deliberately lost, submission moved fo
 A clean change at the scheduled submission time or one millisecond before it prevented submission. At 5,900 ms the earlier retry added a storage operation and earned nothing. At 7,500 ms it earned three scripted units, while the original earned zero. These boundaries describe a single injected loss under different schedules.
 
 A separate ten-case comparison moved the two-proof collision to the earlier retry. Delayed acknowledgment after 40 bytes still deferred retirement until the frame completed. A copy after 92 bytes of the next proof did not retire it. Caching the next queue deadlines preserved the observed bidirectional traffic and audited outcomes against the uncached earlier retry. No physical loss frequency, execution-time margin or gain in pool work follows.
+
+The two-proof delayed acknowledgment tests establish ordering only. In a separate two-proof case with the first frame missing, the original schedule delayed a sample by 100 ms. With the simulated evidence source withdrawing its timing assurance on the first overdue millisecond, the host stopped at 8,882 ms before the retry. Holding back the tail after 65 bytes also held back later temperature traffic. A sample captured at 4,961 ms was accepted at 4,981 ms. When still incomplete at 4,982 ms the strict monitor withdrew the assurance and the host stopped without submitting. The simulated monitor has access to acquisition times and cannot serve as the physical clock adapter.
