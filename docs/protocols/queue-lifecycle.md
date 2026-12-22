@@ -66,3 +66,19 @@ Yes, in a coupled timing model. Four schedules each varied a single READY insert
 Moving the query from 31 to 32 ms changed which traffic completed. At 32 ms the host skipped the query opportunity in all 256 runs with export and only 10 without it. The trial ended before another opportunity arose. All six apparent speedups displaced a query. They cannot establish faster delivery at equal completed workload. At one byte per turn, the fixture withdrew its independent timing reference in ten pairs when the pending sample age reached 21 ms, exceeding the 20 ms limit. Both arms stopped before delivery. They remain in the failure count and have no paired completion time.
 
 Among 768 completed pairs with the same query outcome, 82 finished later with export and none finished earlier. The native test covered all 1,024 pairs. Cortex-A7 emulation matched 32 selected pairs. This sweep measures contention from transmitting diagnostics under specific synthetic schedules. It does not isolate the CPU cost of collecting counters or establish a physical latency bound. A live comparison would need both timing and missing-observation records.
+
+### Two missed temperature requests
+
+In a two-job replay the host issued a request at time zero and matched its reply at 5 ms. Partial diagnostic packets occupied the receiver at both scheduled renewals, 400 and 800 ms. The host acknowledged both results and the simulated MCU retired them. The ordinary temperature report at 505 ms carried no request number. At 999 ms the host limited its next wait to 1 ms and at 1,000 ms entered HOLD. The last tagged reply had arrived 995 ms earlier. Its conservative age starts before the request write. A separate test placed the last 48 bytes of a diagnostic packet at the deadline. The host stopped with the first eight bytes still pending.
+
+A candidate host scheduler retains one extra opportunity when a diagnostic packet is already in progress at a scheduled renewal. It requires an earlier match and no request in flight. After the packet validates, the sender rechecks the original conditions within 16 ms of detecting the miss, including the boundary. Clean replacement, proof acknowledgments and rail reservations take precedence. The extra check leaves the next regular opportunity and expiry unchanged. The 16 ms allowance is an experimental parameter.
+
+| Synthetic input | New requests after time zero | State at 1,000 ms |
+| --- | --- | --- |
+| Both opportunities clear | 400 and 800 ms | Active |
+| Both blocked, original policy | None | HOLD |
+| Both blocked, packets finish 1 ms later, candidate | 401 and 801 ms | Active |
+| First packet finishes 16 ms later, second 1 ms later, candidate | 416 and 801 ms | Active |
+| Both finish 17 ms later, candidate | None | HOLD |
+
+Native and emulated Cortex-A7 transcripts agreed for six timing controls and 15 candidate cases. The replay used a simulated peer, transport, timing reference and pool. It cannot determine how often this collision occurs on hardware or how much accepted work the change would recover. First-request misses and persistent contention remain unresolved.
