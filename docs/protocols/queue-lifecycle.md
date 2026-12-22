@@ -245,6 +245,14 @@ The reader recorded 118 work commands and 117 good replies. Both rose by 28 betw
 
 Six adjacent repeat entries in the retained history shared one reader signature. Two fell in one second bucket and four in the next. No retained work marker overlapped these older events. The signature uses a shortened digest. Neither exact frame equality, physical retransmission count nor the originating generation can be established from these timestamps.
 
+### Final stopped-reader counters
+
+The next check found the reader stopped. Its guard had reported an unavailable core reading six seconds old. The one-hour observation was missed. The frozen counters showed 212 unique difficulty-one accepts, zero pool rejects and zero stale submissions suppressed. From restart request through stop the exposure was 6,874.79 to 6,875.79 seconds, or 1.850 units/min. Relative to 249 in 7,211.59 seconds, the unmatched ratio was 0.893 with a conditional independent-count 95% interval of 0.740 to 1.077. Including the outage through the archive read, the rate was 0.293 units/min.
+
+The command counters reached 518 sent and 517 good replies, each up by 400. The reader acknowledged 287 result frames and labeled 75 as duplicates. At unit difficulty the 20%, 50% and 100% targets would have required 285, 357 and 475 accepts through the stop. Even assigning one credit to every decoded frame would miss the two larger targets by 70 and 188 units. This bound has no bearing on losses upstream of decoding.
+
+Three later core publications reported 1,060 mV and four fan readings remained available. Voltage at the fault, chip activity after termination and wall energy are unknown.
+
 ### Retrying before a clean change
 
 In the paired simulation, a candidate moved the first retry from 32,768 to 8,192 foreground turns after the first complete transmission. The candidate scheduled the last retry at +65,536 turns and stopped an unresolved result at +98,304, measured from the first completed transmission. Each result had at most three sends. A late first retry could suppress the last one. The simulation used eight turns per millisecond and four bytes per turn. Neither rate has been calibrated on hardware.
