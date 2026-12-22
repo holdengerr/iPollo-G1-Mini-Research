@@ -186,3 +186,23 @@ A follow-up connected the scheduler to the custom MCU foreground in a local simu
 The core read ended at 5,112 ms. It delayed the start of storage by 244 ms. In the refresh case the host confirmed generation 2 at 12,010 ms and correctly attributed the arriving proof to generation 1. Both cases delivered a second proof on a distinct assignment after reconnect. Native Linux and emulated Cortex-A7 agreed on six launches, ten active core reads, 130 matched temperature queries in 135 opportunities and 16 reconciled diagnostic events. Both entered hold at 60 seconds including startup. The scripted 250 ms core reply had only 1 ms of margin. These times do not establish physical feasibility.
 
 Separately, the live reader recorded a 261-second interval between consecutive host result timestamps. Samples within that interval gained 18 work sets, 18 positive command replies and 48 status frames. This observation cannot locate a delay in production, queueing or delivery. The live reader and simulated pair use different implementations.
+
+### Storage and acknowledgment deadline
+
+For a single proof arriving six simulated milliseconds into a 250 ms core read, the default path waited for the read to finish before requesting storage. An opt-in variant started an asynchronous append on receipt. It still required the original release checks after the core reply. A test barrier controlled completion time. The clock excluded CPU time and the actual duration of disk operations.
+
+| Delay from append request to observed completion | Default | Early append |
+|---|---:|---:|
+| Last passing integer delay | 54 ms | 298 ms |
+| Host stopped before confirming drain | 55 ms | 299 ms |
+| Host stopped before acknowledgment | 56 ms | 300 ms |
+
+At the intermediate boundary the MCU retired the proof, but the host reached its 300 ms deadline with one submission of unknown outcome. Both paths kept the same deadline. The 244 ms difference depends on arrival phase. Early append costs an additional eligibility check and can leave a revoked row occupying storage.
+
+Native Linux and emulated Cortex-A7 agreed across 21 cases. Six clean replacements revoked the pending proof with no pool submission. An injected storage error and an overlong verification each stopped output. After reopening the file, the row was historical even when the host had never released it. Visibility after a simulated sync error provides no power-loss guarantee.
+
+### Coarse submission ages on the live corrected reader
+
+A later read of the same run reached 279 difficulty-one credits in 8,366.16–8,368.20 seconds including admission. The rate was 2.0004–2.0009 units per minute. There were 403 decoded result frames, including 121 classified repeats. A +50% rate over the historical reference would have required 434 units. Even counting every decoded frame once would leave a gap of 31 at unit difficulty. This bound applies only to this interval and frame set.
+
+The existing reader attributed 191 successful replies to submissions under 10 seconds of age and 84 to ages from 10 to under 20 seconds. Four more referred to previous work. The two bins had 5,867.67 and 2,387.35 seconds of completed residence. Their second-to-first reply rate ratio was 1.081, with a rough independent-count 95% interval of 0.836–1.397. One open work set was excluded from exposure. Replies can cross boundaries, and only work that remains current enters later bins. The bins straddle the 12-second threshold and cannot estimate its effect.
