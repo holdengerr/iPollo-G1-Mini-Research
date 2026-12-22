@@ -28,3 +28,16 @@ The tuples show sent tags, unsent retirements by reply, unsent clears and replie
 * Replacement before the next poll always wins. No policy here resubmits cleared work, delays clean replacement or sends extra acknowledgments.
 
 The next physical discriminator is a generation and slot ledger covering copy, commitment, completed transmission, retries, actual consumer advancement and replacement. Censor missed records and unresolved concurrent updates. Correlate only independently validated results with pool replies. A quiet progress register cannot establish idle time.
+
+## What a counter window can recover
+
+The [offline counter reader](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/35) targets an experimental four-slot queue with result-specific acknowledgments. The original MCU does not emit these snapshots. The queue model above and this custom protocol answer different questions.
+
+A foreground turn freezes cumulative counters after queue service. Three pages share the same snapshot turn and last event sequence. Compare only two complete, coherent snapshots from a continuous, independently identified session. Record lost packets, source overwrites, expired pages and a missing tail separately. A gap invalidates attribution by individual event across that gap. Complete counter endpoints can still constrain totals.
+
+1. Compute opening and closing depth. Cumulative enqueues less ACK retirements, sent clears and unsent clears must equal depth. Expiry stops normal reporting.
+2. Cumulative enqueues less first complete UART handoffs and unsent clears give outstanding unsent depth. The last byte handed to the UART does not prove physical receipt. A partially written first frame is still unsent by this definition.
+3. Every unsent slot is immediately due. The transmitter chooses the oldest eligible result ID, clean replacement removes a prefix of generations and an ACK requires a prior complete handoff. Remaining unsent results therefore form a suffix of enqueues. The number of interval enqueues still unsent is exactly the smaller of final unsent depth and interval enqueues. Different arbitration or replacement rules require a new argument.
+4. Track blocked positive READY observations separately. A full queue can leave the same latch visible on another poll. Clean cancellation can cause a separate discarded copy before a new launch. A stalled status transmission can separate those events across a counter boundary.
+
+For example, two synthetic foreground replays each covered 163,840 turns between the first and last complete snapshots. There were 163,854 polls, 159 positive observations, 159 normal extractions, 159 enqueues, 159 first handoffs and **161 retirements**. Two previously sent results were still queued at the opening snapshot and nothing remained at the end. Both traces reconciled even with intermediate snapshots omitted from the calculation. The synthetic ACK source supplied no pool evidence. A proof's eligibility still requires its content, applicable assignment and validity at the time of submission.

@@ -93,3 +93,35 @@ For the preparation-inclusive columns the clock starts before waiting for a fres
 These are cumulative host counters through the first samples after the fixed endpoints, including warmup. Both recorded zero status CRC errors and zero reconnects. All 17 corrected duplicate classifications appeared in just two intervals between samples. In the first, five more results coincided with four duplicates, one additional accept and one additional work send. In the second, 14 more results coincided with 13 duplicates and one more accept. The work-send counter stayed at 67. These deltas do not identify which results repeated or establish a particular MCU retry, work replacement or acknowledgment failure.
 
 If the mapping and duplicate decisions are correct, all distinct decoded results in these samples already have corresponding credit. Even if all 54 corrected frames were independently eligible for one unit each, the ceiling on this particular decoded set would be 2.714 units/min over the preparation-inclusive exposure. It would take 62 units to reach 3.1075/min in that time. This calculation imposes no upper bound on earlier pipeline stages, different work scheduling, future windows or the physical device.
+
+## Reverse order and the complete four-window screen
+
+The first pair above and a second pair in reverse order used the same host boot and configured 2100 MHz DDR, 1480 mV Vddr target and nominal 1060 mV core. The second pair included a second observed core code of 1059 mV. DDR voltage was not independently measured. Each fresh reader had a 240-second warmup and 15 one-minute bins. The second pair also recorded cumulative duplicate reasons in each sample. Time order was beta, corrected, corrected, beta. The corrected package changes both UART handling and refresh, so the comparison cannot isolate those effects.
+
+| Window | Fixed units | Units through endpoint including warmup | Elapsed seconds from preparation | Decoded frames | Good / bad result replies | Resyncs | Duplicate decisions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Beta 1 | 25 | 30 | 1193.49 | 30 | 30 / 13 | 28 | 0 |
+| Corrected 1 | 29 | 37 | 1193.89 | 54 | 54 / 0 | 0 | 17 |
+| Corrected 2 | 31 | 39 | 1177.55 | 48 | 48 / 0 | 0 | 8 |
+| Beta 2 | 37 | 48 | 1169.20 | 52 | 52 / 42 | 52 | 3 |
+
+Each fixed window was 900 seconds. All credited work had assigned difficulty one. No repeated or unattributed credit, rejected or abandoned submission or pending submission at either scoring boundary appeared in the four fixed windows. These small samples cannot confirm a rejection rate below 1%. Serial counters include warmup through the first captured sample after the endpoint. Bad result replies are UART responses, separate from pool rejections. There were no reconnects. This screen used instrumented readers and temporary supervisors. No wall energy was recorded.
+
+### Throughput and uncertainty
+
+Beta scored **62 units in 30 minutes** (2.067/min) and corrected scored **60** (2.000/min). The corrected/beta ratios were 29/25 and 31/37. Their geometric mean was **0.986**. The exploratory 95% interval across blocks was **0.125–7.789**. For two log ratios, use the mean plus or minus 12.7062 times their sample standard deviation divided by the square root of two, then exponentiate. With one degree of freedom the estimate is very imprecise. The pooled rate ratio was **0.968** with a separate conditional count-only interval of **0.667–1.403** under independent Poisson counts at equal exposure. Neither supports a sustained improvement. An independent matched repeat with more blocks would be required to quantify a small effect.
+
+Including each arm's preparation, transition and warmup, beta scored 78 units in 2362.69 seconds (1.981/min) and corrected scored 76 in 2371.44 seconds (1.923/min). These attributed totals exclude later credit from the preceding process, which can remain active into preparation. There were 804.01 seconds outside those four exposures. Subsequent checks of the prior processes showed another 2, 19 and 4 units beyond their endpoints. Counting these once gives **179 observed units in 5538.14 seconds** (1.939/min) from first preparation through the final endpoint. That time includes transitions, waiting and interruptions within the series. The exact times of the extra credits are unknown. The prior process can also earn credit after its last check. Identity is deduplicated within each process only. This mixed result cannot rank the readers.
+
+### What could be recovered from already decoded frames?
+
+For this arithmetic only, hold all existing credits fixed, allow at most one unit per decoded frame and assign every other decoded frame to the fixed score, even ones outside the scoring window. This deliberately overstates the opportunity. The historical reference of 249 units in 7211.59 seconds requires 75, 94 and 125 units in 30 minutes for gains of 20%, 50% and 100%.
+
+| Reader | Fixed units | Shortfall to the three targets | All decoded minus already credited at the sampled endpoints | Maximum with all extras | Maximum if duplicate decisions are correct |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Beta | 62 | 13 / 32 / 63 | 82 − 78 | 66 | 63 |
+| Corrected | 60 | 15 / 34 / 65 | 102 − 76 | 86 | 61 |
+
+The last column excludes 3 and 25 classified duplicate frames respectively, assuming they are disjoint from credited frames and carry no distinct additional work. The corrected reader recorded one unclassified result frame in its second run. The second beta run suppressed one stale submission. Neither observation warrants a resubmission. Even the generous bound falls eight units short of +50% for corrected and 28 short for beta. This rules out that gain **only by adding credit from these same decoded frames** under those assumptions. New work, different assignment weights, changes before decoding and different physical schedules fall outside the bound.
+
+In the reverse pair, seven of the eight corrected duplicate decisions used the adjacent path. Five were classified before submission and two had unknown phase. One further decision matched a prior submission key. The second beta run recorded two adjacent decisions before submission and one submission-key repeat. The five and two pre-submission decisions and the same numbers of quarantine hits appeared in the same sampling intervals. These overlapping counters cannot establish an event-by-event match. The two unknown phases are distinct from the unclassified result frame and from missing pool attribution. No receiver counter establishes the number of untransmitted proofs. The next physical comparison needs synchronized MCU generation, extraction, queue, transmission and retirement evidence with valid assignment and submission checks.
