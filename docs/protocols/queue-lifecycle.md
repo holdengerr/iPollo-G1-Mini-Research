@@ -263,6 +263,16 @@ Instead, the candidate schedules the handshake 400–450 ms after observing a ne
 
 The original 251 ms transaction budget came from a replay with an ideal 250 ms reply. The Linux acquisition path needs ten pointer/read pairs and three eight-byte writes. At the stock device tree setting of 400 kHz their 1,143 bus clocks require at least 2.8575 ms in addition to the 250 ms settlement. The candidate allocates 270 ms during active operation and keeps the 300 ms acknowledgment deadline. It defers reservation while an acknowledgment is pending. Actual bus timing, thermal delivery and remaining acknowledgment margin require physical measurement. No throughput gain is attributed to these changes.
 
+### Protection temperature across startup
+
+In an earlier stock run, 259 consecutive samples reported the miner alive and the guard healthy. The governor countdown changed across all 258 adjacent pairs. The core reset total changed across 38 pairs. This establishes that Linux could observe changing MCU RAM during that run. It leaves the coherence and cost of a multiword read on the custom firmware unmeasured.
+
+An offline G22 build reserves 24 bytes immediately after its runtime state. The stock firmware uses this same range for part of its result ring. The proposed layout applies only to the custom image. It preserves the loader, startup and fault markers. The main loop publishes the existing protection reading, while the pre-work wait samples that channel separately. A counter also records commands recognized by the MCU. Writes overwritten before service can escape that counter.
+
+The publisher marks the record busy before conversion and commits a new even sequence after validation. The reader compares two complete passes. The first stable generation alone gives no acquisition time. When a later generation appears, the start of the preceding stable read bounds how early the new measurement could have begun, assuming coherent ordering and continuous session identity. A repeated generation never renews the current reading. A new boot or reset requires fresh independent evidence.
+
+A complete check costs fourteen pointer and read pairs, at least 3.15 ms at the configured 400 kHz before software overhead. The proposed parent schedules the next read about 80 ms after the previous one finishes. It reads synchronously when due and enough time remains in a permitted guard check, including during per-byte checks. The paired test used redirected transfers. Physical delivery, the clock reference, cooling through loss of control and an independently observed load drop remain unverified.
+
 ### Retrying before a clean change
 
 In the paired simulation, a candidate moved the first retry from 32,768 to 8,192 foreground turns after the first complete transmission. The candidate scheduled the last retry at +65,536 turns and stopped an unresolved result at +98,304, measured from the first completed transmission. Each result had at most three sends. A late first retry could suppress the last one. The simulation used eight turns per millisecond and four bytes per turn. Neither rate has been calibrated on hardware.
