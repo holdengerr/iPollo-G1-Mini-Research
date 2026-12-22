@@ -82,3 +82,20 @@ A candidate host scheduler retains one extra opportunity when a diagnostic packe
 | Both finish 17 ms later, candidate | None | HOLD |
 
 Native and emulated Cortex-A7 transcripts agreed for six timing controls and 15 candidate cases. The replay used a simulated peer, transport, timing reference and pool. It cannot determine how often this collision occurs on hardware or how much accepted work the change would recover. First-request misses and persistent contention remain unresolved.
+
+### Code generation and receive service
+
+A linked RV32 foreground simulation compared an encoder that builds a 204-byte temporary proof frame with one that computes a 16-byte prefix and two-byte trailer directly over an immutable 186-byte slot. Both send the same packet format. The final variant also shares an unrolled byte-fold CRC routine between capture and transmission. The comparison includes both encoders with the shared checksum and a separate scalar implementation of segmented encoding.
+
+The toolchain mattered. With Espressif GCC 14.2.0, requesting `-march=rv32i_zicsr -mabi=ilp32` selected the default support archive on the tested installation. The application contained compressed instructions and two hardware multiply instructions in linked support code. The foreground replay alone missed this because it substitutes sensor reads and begins after initialization. Querying the compiler with `-march=rv32i_zicsr_zifencei -mabi=ilp32 -print-libgcc-file-name` located a compatible archive. Selecting that archive explicitly at link time kept the application flags unchanged. The corrected control grew from 23,564 to 23,756 bytes. Checking every decoded instruction against the expected base integer, control register and trap-return subset found no outliers in the corrected control or final variant.
+
+| Variant | Burst maximum | Retry head | Paced maximum | First proof byte store through modeled drain |
+| --- | ---: | ---: | ---: | ---: |
+| Corrected control | 12,115 | 9,568 | 10,534 | 525,283 |
+| Segmented encoding, scalar checksum | 12,528 | 8,547 | 11,602 | 526,351 |
+| Temporary frame, shared unrolled checksum | 11,256 | 8,795 | 8,454 | 523,203 |
+| Segmented encoding, shared unrolled checksum | 11,256 | 7,391 | 8,454 | 523,203 |
+
+All entries count simulated retired instructions. The first three columns measure sampled gaps between receive-service polls, with retry head a subset of the burst schedule. Burst tests cover 67 turns including clean replacement, four occupied slots and acknowledgment during retry. Pacing allows another byte after 320 retired instructions. The proof still occupied 204 turns and replacement reached RUN in 210 turns across all four variants. The initial version helped retries while worsening the largest observed gap. The final version cut the sampled burst maximum by 7.1% and paced maximum by 19.7%, but reduced the proof serialization interval by only 0.4%.
+
+With the shared checksum held fixed, the segmented path cut the retry-head gap by another 1,404 instructions and the sampled paced stack from 384 to 368 bytes. Both maximum gaps and the measured serialization interval were unchanged. The final application used 24,088 bytes of code and 2,536 bytes of persistent runtime state. The conditional stack estimate from boot was 464 bytes including a retained 64-byte caller. The pre-handoff estimate was 304 bytes plus one non-nesting 128-byte trap. These estimates assume the analyzed callbacks, no additional stack use by the external time provider and masked foreground interrupts. The time provider remains unbound outside the simulator. This private integration experiment provides no physical deadline, queue loss or pool throughput result. The [public endpoint tests](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/tree/168b1d3d15b00efd7d010c455e08e2e3ed746af6/experimental/tagged-proof-link) cover packet equivalence, retry and error handling independently.
