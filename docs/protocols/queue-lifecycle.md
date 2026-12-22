@@ -169,3 +169,20 @@ A second replay of the [host scheduler](https://github.com/holdengerr/iPollo-G1-
 A separate read-only endpoint for the corrected 12-second reader recorded 248 unique unit-difficulty accepts over 7,547.12–7,549.28 seconds including admission. This was 1.9710–1.9716 units per minute. The comparison with a historical 249 in 7,211.59 seconds gives a descriptive ratio of 0.9514–0.9517. Under independent constant-rate Poisson counts, the conditional 95% interval spans 0.795–1.139 across the timing bounds. Long unobserved gaps and unmatched conditions prevent a sustained comparison.
 
 Of 371 decoded result frames, the reader classified 120 duplicates and one unknown. There was one late rejection and a separate stale suppression. Holding elapsed time and unit weight fixed, the historical +20%, +50% and +100% targets would require 313, 391 and 522 units. Even one credit per decoded frame leaves 20 units missing at +50%. This only bounds recovery from the observed frames. It says nothing about extra work available upstream, physical queue loss, or the new scheduler's performance. No wall-energy reading was available.
+
+### Receipt timing during scheduled core reads
+
+A follow-up connected the scheduler to the custom MCU foreground in a local simulation. Each side had four bytes per turn with eight turns per simulated millisecond. At 4,861 ms after first issue we allowed five turns so the 13th temperature request could drain before the core read began. Startup, instruments, archived proof registers, serial drain and pool were scripted. Simulated time paused while the real storage worker finished.
+
+| First proof, ms after issue | Overlapping core read | Overlapping refresh |
+|---|---:|---:|
+| READY injected and proof queued | 4,862 | 12,004 |
+| Frame complete and received | 4,868 | 12,016 |
+| Storage requested | 5,112 | 12,016 |
+| Acknowledgment sent | 5,113 | 12,017 |
+| Acknowledgment drained and proof retired | 5,114 | 12,018 |
+| Margin to 300 ms receipt deadline | 54 | 298 |
+
+The core read ended at 5,112 ms. It delayed the start of storage by 244 ms. In the refresh case the host confirmed generation 2 at 12,010 ms and correctly attributed the arriving proof to generation 1. Both cases delivered a second proof on a distinct assignment after reconnect. Native Linux and emulated Cortex-A7 agreed on six launches, ten active core reads, 130 matched temperature queries in 135 opportunities and 16 reconciled diagnostic events. Both entered hold at 60 seconds including startup. The scripted 250 ms core reply had only 1 ms of margin. These times do not establish physical feasibility.
+
+Separately, the live reader recorded a 261-second interval between consecutive host result timestamps. Samples within that interval gained 18 work sets, 18 positive command replies and 48 status frames. This observation cannot locate a delay in production, queueing or delivery. The live reader and simulated pair use different implementations.
