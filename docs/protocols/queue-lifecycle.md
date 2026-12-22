@@ -267,6 +267,14 @@ Conditional on arming 400–800 ms after detection, the largest estimated bound 
 
 The original 251 ms transaction budget came from a replay with an ideal 250 ms reply. The Linux acquisition path needs ten pointer/read pairs and three eight-byte writes. At the stock device tree setting of 400 kHz their 1,143 bus clocks require at least 2.8575 ms in addition to the 250 ms settlement. The candidate allocates 270 ms during active operation and keeps the 300 ms acknowledgment deadline. It defers reservation while an acknowledgment is pending. Actual bus timing, thermal delivery and remaining acknowledgment margin require physical measurement. No throughput gain is attributed to these changes.
 
+### Cooling evidence for a custom Linux boot
+
+A saved driver and a matching user-space helper explain why a reported fan percentage alone is insufficient. The helper applies a period of 40,000 and a duty of 400 times the requested percentage. It can log an error and still return success. In the saved driver, a nonzero duty equal to the period makes the timer callback leave a low GPIO low and switch a high GPIO low. Disabling the timer follows a different path that requests high. The board description uses four non-inverted outputs. This establishes the intended steady logical level under that code. Physical voltage, polarity at the connector and cooling during boot still require measurement.
+
+The legacy device tree groups four outputs under one `gpio-pwms` node. The [Linux 6.12.71 GPIO PWM driver](https://github.com/gregkh/linux/blob/v6.12.71/drivers/pwm/pwm-gpio.c) expects `pwm-gpio` with the GPIO on the device itself. The generic Orange Pi Zero tree also assigns two intended tach inputs to an LED and a regulator.
+
+An offline Vidtoo build reserves the four control outputs at the full-duty level during pin-controller initialization. A read-only attribute checks the pin functions and data registers together. The host requires this reading and separate four-channel tach feedback. A correct register reading cannot establish fan rotation. The build has no physical confirmation of cooling before probe, during controller loss or through shutdown.
+
 ### Protection temperature across startup
 
 In an earlier stock run, 259 consecutive samples reported the miner alive and the guard healthy. The governor countdown changed across all 258 adjacent pairs. The core reset total changed across 38 pairs. This establishes that Linux could observe changing MCU RAM during that run. It leaves the coherence and cost of a multiword read on the custom firmware unmeasured.
