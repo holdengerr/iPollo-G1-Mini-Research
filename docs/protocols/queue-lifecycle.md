@@ -99,3 +99,24 @@ The toolchain mattered. With Espressif GCC 14.2.0, requesting `-march=rv32i_zics
 All entries count simulated retired instructions. The first three columns measure sampled gaps between receive-service polls, with retry head a subset of the burst schedule. Burst tests cover 67 turns including clean replacement, four occupied slots and acknowledgment during retry. Pacing allows another byte after 320 retired instructions. The proof still occupied 204 turns and replacement reached RUN in 210 turns across all four variants. The initial version helped retries while worsening the largest observed gap. The final version cut the sampled burst maximum by 7.1% and paced maximum by 19.7%, but reduced the proof serialization interval by only 0.4%.
 
 With the shared checksum held fixed, the segmented path cut the retry-head gap by another 1,404 instructions and the sampled paced stack from 384 to 368 bytes. Both maximum gaps and the measured serialization interval were unchanged. The final application used 24,088 bytes of code and 2,536 bytes of persistent runtime state. The conditional stack estimate from boot was 464 bytes including a retained 64-byte caller. The pre-handoff estimate was 304 bytes plus one non-nesting 128-byte trap. These estimates assume the analyzed callbacks, no additional stack use by the external time provider and masked foreground interrupts. The time provider remains unbound outside the simulator. This private integration experiment provides no physical deadline, queue loss or pool throughput result. The [public endpoint tests](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/tree/168b1d3d15b00efd7d010c455e08e2e3ed746af6/experimental/tagged-proof-link) cover packet equivalence, retry and error handling independently.
+
+### Retaining observations while the result queue is full
+
+Repeated checks of one held READY signal can overwrite the start of a diagnostic trace. In a linked foreground replay, TX stayed unavailable until the device had enqueued four results. Another READY assertion then remained pending. A clean replacement cleared all four unsent entries and collected the canceled latch separately. With continued eligibility the first acknowledgment freed one slot before replacement. The model handed off and retired all five IDs under the original generation. Their synthetic payloads establish no proof validity or pool eligibility.
+
+The candidate stores adjacent full-queue observation and blocked pairs together when their turns, job and context match. Up to 64 logical callbacks can share a row. The exporter reconstructs the original individual events. A second poll in one turn, a missed turn or another event breaks the sequence. The existing 32 rows and cumulative snapshots remain in place.
+
+| Extra held polls before replacement input | Replacement | Positive polls | Blocked polls | Logical events | Missing with original history | Missing with packing |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | Clean | 5 | 1 | 21 | 0 | 0 |
+| 0 | Retain | 10 | 5 | 37 | 5 | 0 |
+| 12 consecutive | Clean | 21 | 17 | 53 | 21 | 0 |
+| 12 consecutive | Retain | 26 | 21 | 69 | 37 | 0 |
+| 32 consecutive | Clean | 41 | 37 | 93 | 61 | 0 |
+| 32 consecutive | Retain | 46 | 41 | 109 | 77 | 0 |
+| 32 every other turn | Clean | 41 | 37 | 93 | 61 | 25 |
+| 32 every other turn | Retain | 46 | 41 | 109 | 77 | 43 |
+
+Every exported event matched the corresponding suffix of the original logical trace. The model skips intervening turns in the spaced cases and advances to export opportunities after the burst. Missing prefixes remain censored. The separate hosted reader test paused transmission after eight bytes, extended or overwrote the row, and verified the remaining 48 bytes as well as the exact gap in the next packet.
+
+Application state remained 2,536 bytes. Code grew by 512 bytes. The maximum sampled burst gap between RX polls rose from 11,256 to 11,307 retired instructions in the original service benchmark. The history improves retention during the tested bursts. Sustained wire capacity is unchanged. The experiment cannot establish a mining loss rate.
