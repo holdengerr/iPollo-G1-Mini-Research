@@ -197,9 +197,11 @@ For a single proof arriving six simulated milliseconds into a 250 ms core read, 
 | Host stopped before confirming drain | 55 ms | 299 ms |
 | Host stopped before acknowledgment | 56 ms | 300 ms |
 
-At the intermediate boundary the MCU retired the proof, but the host reached its 300 ms deadline with one submission of unknown outcome. Both paths kept the same deadline. The 244 ms difference depends on arrival phase. Early append costs an additional eligibility check and can leave a revoked row occupying storage.
+At the intermediate boundary the MCU retired the proof, but the host reached its 300 ms deadline with one submission of unknown outcome. Both paths kept the same deadline. The 244 ms difference depends on arrival phase. Early append can spend verification work on a proof that is subsequently revoked and leave the row occupying storage.
 
 Native Linux and emulated Cortex-A7 agreed across 21 cases. Six clean replacements revoked the pending proof with no pool submission. An injected storage error and an overlong verification each stopped output. After reopening the file, the row was historical even when the host had never released it. Visibility after a simulated sync error provides no power-loss guarantee.
+
+A separate host replay counted verifier calls for a generation-1 proof received after 1, 10 or 20 distinct launches. The default asynchronous path made 2, 20 or 40 calls after the core read. Early append moved half of each total into the read, with no increase in total calls. Both paths verified again at release. When a clean replacement arrived before release at 19 records, the default made zero calls while early append had already made 19. Neither path submitted the proof. This counts function calls without measuring real CPU time or predicting hardware scheduling.
 
 ### Coarse submission ages on the live corrected reader
 
