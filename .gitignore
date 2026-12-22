@@ -9,6 +9,8 @@ desktop.ini
 *.logicdata
 *.sal
 *.csv
+# Derived publication intervals only, with a separate time origin per run.
+!docs/reverse-engineering/timer3-brackets.csv
 *.zip
 *.7z
 
