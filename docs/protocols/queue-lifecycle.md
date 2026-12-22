@@ -41,3 +41,28 @@ A foreground turn freezes cumulative counters after queue service. Three pages s
 4. Track blocked positive READY observations separately. A full queue can leave the same latch visible on another poll. Clean cancellation can cause a separate discarded copy before a new launch. A stalled status transmission can separate those events across a counter boundary.
 
 For example, two synthetic foreground replays each covered 163,840 turns between the first and last complete snapshots. There were 163,854 polls, 159 positive observations, 159 normal extractions, 159 enqueues, 159 first handoffs and **161 retirements**. Two previously sent results were still queued at the opening snapshot and nothing remained at the end. Both traces reconciled even with intermediate snapshots omitted from the calculation. The synthetic ACK source supplied no pool evidence. A proof's eligibility still requires its content, applicable assignment and validity at the time of submission.
+
+## Can a second reply retire the wrong result?
+
+A saved instruction replay of the original queue and a coupled replay of the custom controller share one important ordering. Result A is sent, result B is queued, A is sent again and two replies to A arrive while B is unsent. In the original replay the two 186-byte transmissions were identical. Each reply advanced the consumer and the queue emptied without transmitting B. The replay driver knows the source of each reply. That identity is absent from the original reply on the wire.
+
+In the custom replay an acknowledgment names a session, job and result. The first reply retired A. The second was ignored, left the work lease unchanged and left B queued with zero attempts. B was then transmitted and retired by its own reply. The two results came from different archived work headers. A separate test delayed a reply into the middle of a retry. Retirement waited until the complete frame had been handed off. With clean cancellation after A had been submitted, the queue cleared the sent A slot and a late A reply left the already-sent B slot intact.
+
+Five conditions covered prompt delivery, a missing first reply, a reply during retry, a clean cancellation and both replies after retry. Each ran with optional observer transmission enabled and muted. Queue bookkeeping and local tracing stayed active in both. Every retry began 32,768 foreground turns after the first complete handoff. Each of the ten runs produced two correctly attributed submissions to a simulated pool. The output checks matched the synthetic pool job IDs, request IDs and height, plus the archived nonce and all 42 proof words for each work header. A different two-job test confirmed that a queued submission was suppressed when clean replacement arrived before writing. A submission sent without a reply before reconnect remained unknown.
+
+These tests use simulated registers, drain receipts, timing and pool replies. The custom test relay can hold back entire acknowledgment frames while allowing later traffic to pass. That deliberate reordering and synthetic congestion reproduce a specific ordering. They do not estimate its frequency on a physical UART. The two implementations differ in workload, clocks, job history and packet layout. This establishes queue behavior in each replay and cannot quantify a mining gain.
+
+### Can the observer delay a result?
+
+Yes, in a coupled timing model. Four schedules each varied a single READY insertion across 256 consecutive foreground turns near a diagnostic export opportunity. Every offset ran twice with the same offered traffic. One run transmitted the optional diagnostic packets and one muted them. Both retained in-memory tracing. The fixture used eight foreground turns per simulated millisecond. A result occupied 204 bytes and a diagnostic packet occupied 56 bytes.
+
+| UART allowance per turn | Query opportunity after the first notification | Completed pairs | Earlier / same / later last result byte with export | Change in completion turn |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 bytes | 80 ms | 256 | 0 / 243 / 13 | 0 to +13 |
+| 4 bytes | 31 ms | 256 | 0 / 243 / 13 | 0 to +13 |
+| 4 bytes | 32 ms | 256 | 6 / 237 / 13 | −6 to +13 |
+| 1 byte | 60 ms | 246 | 0 / 191 / 55 | 0 to +55 |
+
+Moving the query from 31 to 32 ms changed which traffic completed. At 32 ms the host skipped the query opportunity in all 256 runs with export and only 10 without it. The trial ended before another opportunity arose. All six apparent speedups displaced a query. They cannot establish faster delivery at equal completed workload. At one byte per turn, the fixture withdrew its independent timing reference in ten pairs when the pending sample age reached 21 ms, exceeding the 20 ms limit. Both arms stopped before delivery. They remain in the failure count and have no paired completion time.
+
+Among 768 completed pairs with the same query outcome, 82 finished later with export and none finished earlier. The native test covered all 1,024 pairs. Cortex-A7 emulation matched 32 selected pairs. This sweep measures contention from transmitting diagnostics under specific synthetic schedules. It does not isolate the CPU cost of collecting counters or establish a physical latency bound. A live comparison would need both timing and missing-observation records.
