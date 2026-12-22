@@ -253,6 +253,16 @@ The command counters reached 518 sent and 517 good replies, each up by 400. The 
 
 Three later core publications reported 1,060 mV and four fan readings remained available. Voltage at the fault, chip activity after termination and wall energy are unknown.
 
+### Startup timing before a paired trial
+
+The earlier fixture made a successful core reading available before the first foreground turn. On the proposed hardware path, the host must first observe the armed marker. The MCU needs a valid rail reading before it can export a sequenced temperature sample. Starting that sequence immediately could leave a sample unreported at the next 500 ms trigger or the 1,024-turn limit. The revised startup keeps safety checks running while it waits for the first reading, admits no work during the wait and preserves the 500 ms ceiling. The first sequenced temperature comes from a fresh measurement. This is an offline firmware change.
+
+A stopped-miner capture recorded 20 distinct fan publications in 20.020 seconds across 266 reads. To bound when the measurement behind publication C began, we used the start of the last observed read of A before B. We retained the 10 ms uncertainty of the uptime readings. Across 17 fully bracketed intervals, the largest estimated upper bound for a hypothetical arm event was 2,280 ms. Delaying the voltage request by 750 ms would conflict with the MCU startup ceiling.
+
+Instead, the candidate schedules the handshake 400–450 ms after observing a new fan publication and requires the armed marker by 800 ms from that observation. Conditional on arming in the 400–800 ms interval, the largest estimated bound in those same 17 groups was 1,810 ms. This leaves 189 ms to a 1,999 ms reply endpoint. The first publication and the last two could not support the full comparison. These figures exclude active-load contention and do not establish actual handshake timing.
+
+The original 251 ms transaction budget came from a replay with an ideal 250 ms reply. The Linux acquisition path needs ten pointer/read pairs and three eight-byte writes. At the stock device tree setting of 400 kHz their 1,143 bus clocks require at least 2.8575 ms in addition to the 250 ms settlement. The candidate allocates 270 ms during active operation and keeps the 300 ms acknowledgment deadline. It defers reservation while an acknowledgment is pending. Actual bus timing, thermal delivery and remaining acknowledgment margin require physical measurement. No throughput gain is attributed to these changes.
+
 ### Retrying before a clean change
 
 In the paired simulation, a candidate moved the first retry from 32,768 to 8,192 foreground turns after the first complete transmission. The candidate scheduled the last retry at +65,536 turns and stopped an unresolved result at +98,304, measured from the first completed transmission. Each result had at most three sends. A late first retry could suppress the last one. The simulation used eight turns per millisecond and four bytes per turn. Neither rate has been calibrated on hardware.
