@@ -118,3 +118,22 @@ The V7 rescue and late-proof records contain 263 and 121 valid marker reads. Bra
 | Late proof | 50 | 499.986553–500.084681 |
 
 The common interval includes exactly 500 ms. It assumes constant spacing, continuous count identity and publications tracking service. It does not bound individual jitter. At exactly 500 stock Timer0 services per restart, the earlier stock measurement implies 500.557537–500.636620 ms, outside the common interval. Avoid transferring that fixed conversion to V7. A protected direct run needs simultaneous Timer0 service and Timer3 restart counts bracketed by independent elapsed time to distinguish the two effects.
+
+## Recurring low wall-power readings
+
+A three-minute read-only Shelly observation on December 23 yielded 361 reads at nominal half-second spacing. The only device contacted was the existing meter. No relay command, stop or fault was issued. The first and last device identity checks matched within the run. There was no synchronized miner or fan record.
+
+We chose a split below 80 W before this run because the earlier 20-second record had two lows near 58 W and all other indications at least 99.1 W. This is a descriptive split only.
+
+| Offset from first read, seconds | Consecutive low indications, W | Span between low read midpoints, seconds |
+|---:|---|---:|
+| 7.496 | 66.0 twice | 0.499 |
+| 40.501 | 55.7 twice | 0.487 |
+| 121.009 | 79.2 twice, then 63.1 twice | 1.510 |
+| 177.990 | 66.9 twice | 0.505 |
+
+The other 351 reads ranged from 99.0 to 108.2 W. The median across all reads was 104.1 W. Each of the 349 overlapping windows of 13 reads included a reading of at least 106.2 W. The window with the lowest peak spanned 6.007 seconds between read midpoints. Read times cannot date the physical transitions. Only 174 adjacent values changed, and successive reads can repeat the same publication.
+
+The cumulative meter advanced 5.121 Wh over approximately 180 seconds, equivalent to 102.42 W. Trapezoidal integration of indicated power gave 5.151 Wh. The difference of 0.030 Wh was smaller than the smallest observed energy step of 0.119 Wh. Both estimates come from the same meter.
+
+A single low reading, or even two different successive low indications, cannot confirm a commanded shutdown. This trace cannot establish a powered-idle band, distinguish a restart from measurement effects or show how long the compute load fell. A controlled transition needs a separate time reference and synchronized evidence of cooling. No accepted-work or efficiency inference follows.
