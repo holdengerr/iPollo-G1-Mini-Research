@@ -13,3 +13,13 @@ Two wall meter observations bracketed each endpoint. Comparing corresponding rea
 Of 245 decoded result frames, the reader classified 56 as duplicates. The host counted 267 result resynchronizations, including 12 silent drops. Their rate fell from 14.88/min in the preceding short observation to 3.27/min. Neither a lost proof count nor a wire error rate follows from these events.
 
 The reader counted 705 status frames, one every 6.95 seconds on average. Applying the recovered countdown values gives (5000 × 705 + 50 × 245) / 4903 = 721.45 nominal decrements per second. Counting each resynchronization as another transmission would give 724.17. Both estimates depend on frame coverage and scheduling. Neither estimate bounds the timer rate. A separate count of serviced Timer0 interrupts over the same interval would help distinguish slow timer service from delays elsewhere in status delivery.
+
+## Direct stock Timer0 observation
+
+On the same Linux boot, two single-word observations of the installed G22's aligned RAM counter at `0x3de4` returned 7,026,776 and 7,153,225. Each used the installed reader under the shared bus lock. Both completed in a single 10 ms Linux uptime bin, at 7054.82 and 7181.42 seconds. The reconstructed stock handler increments this word once per Timer0 service.
+
+The difference of 126,449 divided by 126.60 seconds gives **998.81 serviced interrupts per Linux second**. Allowing 126.59–126.61 seconds for uptime quantization gives 998.73–998.89/s. This assumes coherent words, the reconstructed handler and no counter reinitialization or wrap between reads. The interval covers timestamp granularity only. It does not determine oscillator frequency, worst-case interrupt latency or timing under different firmware.
+
+The nearby reader snapshots span 130 reader seconds, with 16 status frames, nine decoded results, six resynchronizations and three duplicate decisions. Six difficulty-one submissions were accepted with no new rejects or stale suppressions. Corresponding meter endpoints gave 3.692 Wh over 129.45 seconds and 3.572 Wh over 126.60 seconds. Kernel serial byte and overrun counts were unavailable.
+
+The measured service rate is too high for slow average Timer0 service alone to explain this sparse status stream. The reader and counter windows differ, so subtracting their totals cannot establish missing frames. Paired countdown and Timer0 readings inside a single status period could test for extra countdown extensions.
