@@ -55,6 +55,16 @@ In the direct application the two initial rail requests precede A4. The third re
 
 The next host evidence check that sees a selected temperature follows validation of at least the first frame. For a check timestamp rounded down to milliseconds and an issue timestamp in nanoseconds, the conservative interval in nanoseconds is `(check_ms + 1) * 1000000 - issue_ns`. Selection of a later frame widens it. An interval at most 20 ms would cover this first software acquisition through validation. A larger interval is inconclusive. This calculation cannot date the physical ADC aperture, establish later unsolicited delivery or replace an autonomous trip. No direct physical interval is available yet.
 
+## Later unsolicited reports
+
+The [host recorder and reducer](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/tree/16b8a64af0cb77613586fab886bc705614ce539f/experimental/continuous-host/tagged-observations-v1) use sequence and timing evidence from a single uninterrupted session. The direct G22 marks a conversion in progress before sampling and commits an even RAM sequence after validation. Startup readings consume RAM generations without producing UART reports. During active operation each sequenced acquisition adds two to the RAM sequence and one to the UART sequence. Parked readings are excluded.
+
+For example, suppose stable RAM reads show 22 before the first tagged request and 24 after validation of UART sequence 7, which carries that request. The generation for sequence 7 must exceed 22 and cannot exceed 24. This fixes the offset at 10, so sequence 8 corresponds to 26. If a read instead skips a generation, several offsets may remain possible. Matching temperature values or reusing metadata from a busy read cannot resolve the ambiguity.
+
+An earlier stable generation than the smallest possible match establishes a lower bound on acquisition time. A post-parse check establishes an upper bound on validation time. In the opposite direction, a stable generation at least as high as the largest possible match establishes that acquisition already finished by the end of that read. Validation follows the check before parsing the final byte. This can prove a delay above 20 ms even when the exact offset remains unknown.
+
+Report three counts separately. Upper bounds at most 20 ms establish coverage for those reports. Lower bounds above 20 ms demonstrate late software validation. The remaining reports are inconclusive. An 80 ms RAM polling interval can leave many reports inconclusive even with no missed reads. These are conditional bounds and have no role in granting permission to run.
+
 ## Most useful qualification
 
 First establish a documented, non-destructive elapsed counter that remains readable with interrupts disabled. Identify its input, width, rollover, reset conditions and behavior across the Timer3 restart. The current reader contract calls for a 32-bit elapsed millisecond word, a 64-bit independent monotonic witness and a stable reference identity at each check. A second channel of the same timer block would still need evidence of independence.
