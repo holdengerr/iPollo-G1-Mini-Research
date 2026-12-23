@@ -44,3 +44,13 @@ Across seven asynchronous Timer3 captures, all 7,248 saved RX bytes reconcile to
 Offline Cortex-A7 emulation fed the saved guarded bytes and original work payloads to the thermal-span receiver with a synthetic session, first-job envelope and the observed event times. The first extra status failed at byte 24 in both cases with no confirmed start or status age renewal. The legacy captures do not supply the modern start acknowledgment. This tests the pending-launch path only.
 
 Use a repeated status without a matching start as a protocol failure. Do not wait for a second five-second interval, infer MCU reentry, or rely on this signal for shutdown. It first appeared well after six seconds from A4, and the actual fault onset is unknown.
+
+## Host observation intervals across historical hardware variants
+
+Eleven distinct archived hybrid runs contain 405 work attempts. These include seven asynchronous Timer3 runs, the 149-assignment hour, clock reassertion, continuation V9 and the truncated half-interval watchdog run. The copied recovery fixture is excluded. This is a timing comparison across variants, not a pooled throughput estimate.
+
+For all 404 confirmed attempts the saved sensor reply and work acknowledgment were adjacent in the captured UART stream and logged in that order at identical host timestamps. The scripts used /proc/uptime with 10 ms steps and could parse both frames from one buffered read. The observed gap cannot resolve their physical separation. The archived sensor frame does not establish the age of the current native runtime's separate tagged thermal sample.
+
+From the host's recorded dispatch to its work acknowledgment, the median was 120 ms and the observed range was 110–200 ms. There were 362 intervals at 110–140 ms and 42 at 170–200 ms. The cause of the two groups is unresolved. The unmatched attempt was generation 34 of the [half-interval watchdog run](watchdog-half-interval-timeout.md), with 3040 ms from dispatch to the host end record. It had no recognized status or acknowledgment and is excluded from the confirmed interval distribution.
+
+The evidence favors measuring the selected thermal sample's age at both status and launch, including tied observations and pending launches. Subtracting the historical dispatch delay from the one-second freshness limit would assume a sample timestamp the captures do not contain.
