@@ -41,3 +41,11 @@ The installed rail monitor uses the same advisory lock as the MCU reader. It nor
 We tested that prediction without opening either the bus or the lock. In 401 samples across 40 seconds the rail monitor had both descriptors open at 15 consecutive observations from 24.9 through 26.3 seconds. Both were absent at 24.8 and 26.4 seconds. The telemetry modification time advanced at the latter sample. Both observed publication seconds were compatible with the earlier fit. Assuming a single continuous episode and accounting for timestamp bins, the descriptors were open for 1.39–1.61 seconds.
 
 Assuming the same target clock offset and stable cycle timing, the earlier timeout occurred about 0.78–1.02 seconds before the predicted publication. That makes contention plausible. An open descriptor does not establish continuous lock ownership, and the timeout did not distinguish waiting for the lock from scheduling or transfer delays. A future instrument should report lock acquisition and transfer time separately and skip a busy interval without delaying the monitor.
+
+## UART activity during sparse status reception
+
+A later passive observation counted 55 Linux interrupts on the mining UART in 90.00 seconds, or 0.611/s. In a nearby 93-second reader interval the Lua reader sent four jobs, decoded seven status reports and one result, and reported one difficulty-one acceptance. Two result-candidate resynchronizations discarded 372 bytes in total. No new duplicates, rejects or stale suppressions were recorded.
+
+For context, the December 13 native receiver recorded 6,322 interrupts in 7,220 reader seconds. From 379 distinct archived observations, choosing the closest later observation to 90 seconds within a 10-second tolerance produced 372 overlapping windows. Their rates ranged from 0.550 to 1.396/s with a median of 0.868/s.
+
+The sparse status interval showed no unusual increase in interrupt activity relative to those observations. The boots and reader implementations differ, and the overlapping windows are descriptive. Interrupt counts mix receive and transmit activity and depend on buffering. They cannot establish how many frames arrived, how often the MCU retried or whether any eligible proof was lost. Process byte counts were unavailable. Direct reader byte accounting is the next useful comparison.
