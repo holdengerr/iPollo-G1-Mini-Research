@@ -88,3 +88,7 @@ The Stage B stop receipt recorded the original supervisor and Lua reader retirin
 | Confirmation | 69 / 69 | 12.57 | 142.294 |
 
 The same-boot intervals include gaps between operator actions. They establish neither continuous churn nor a minimum release duration. The complete inventories were obtained with the old rail monitor absent. A reader-only transfer must separately confirm pool retirement, UART release and retained monitoring before admitting work. The [reference supervisor](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/bin/g1m-miner-supervisor) waits for its direct child during a controlled stop and otherwise has a restart loop. The [boot-health monitor](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/bin/v028-g1m-boot-health.sh) logs missing acceptance or telemetry after its grace period. It provides no automatic reader restoration in those branches.
+
+## Installed Lua TCP table access, December 23
+
+At 20:16 UTC the miner's Lua runtime opened both `/proc/self/net/tcp` and `/proc/self/net/tcp6` on the expected boot. Each first line began with the slot and local-address fields and included the inode label. The check read only headers at the Lua interface and retained no connection data. Both target uptime readings were 52,644.65 seconds. Equal centisecond readings do not establish a scan duration. This resolves header availability for the proposed reader handoff. Row parsing, complete descriptor visibility and transfer timing require separate evidence.
