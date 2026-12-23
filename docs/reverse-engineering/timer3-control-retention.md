@@ -14,3 +14,13 @@ The test supports a causal role for **the service sequence as a whole** in retai
 The uninformative intermediate v3 attempt loaded and accepted A4, but its wrapper did not trigger the scheduled witness collector because process-population snapshots changed. A single late CRC read cannot assess whether v3 serviced timer 3 across the boundary. V4 corrected the collection path and extended the active loop; the v3 result is not used as evidence for the comparison.
 
 The original service sequence was reconstructed from the stock G-2.54 timer-3 IRQ and foreground paths. The pending flag and notice are software-visible, but the board-level endpoint of bit 11 at `0x4f000004` has not been traced. A future work/result run must retain the bounded service while proving work-to-proof attribution on a distinct challenge.
+
+## What the seven V4 dwell samples can resolve
+
+The archived A4 dwell returned event counts 1, 5, 11, 17, 23, 29 and 35 in phases 1, 2, 3, 5, 6, 8 and 9. Even a perfect GPIO toggle per service would give the same parity at all seven observations. The code also returns success if the notice reads back zero and skips the toggle. Neither the physical pad nor its waveform was observed.
+
+The software gap requires at least 34 × 16,777,216 loop iterations from event 1 to event 35. Phase 9 ends at 9 × 67,108,864 iterations from loop entry. Thus mandatory spacing accounts for over 94.4% of the available iteration span between those events. This fraction concerns loop iterations only. It says nothing about ASIC utilization or time spent pending.
+
+One possible schedule reproduces every count and phase at the recorded read returns. Assume phase one starts at A4, a uniform 680 ms per gap, the first service at 637.5 ms and negligible read delay. Each predicted last service falls within its observed phase, so no later phase marker would have replaced it. These assumptions illustrate ambiguity. The physical timer period and worst-case response remain unknown.
+
+For a future authorized dwell, distinguish first pending observation from actual service while retaining the gap. Record whether pending arrived before the gap opened and whether the notice branch executed. Sparse GPIO levels alone cannot answer either question.
