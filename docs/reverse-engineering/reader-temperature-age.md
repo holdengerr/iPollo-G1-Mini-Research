@@ -137,3 +137,16 @@ The full decode alone exceeded the proposed 800 ms watcher lease. The native sel
 At 21:02 UTC on December 23 the same miner boot completed one direct jsonfilter child execution, nonblocking output collection, child exit check and selected field decode in 40 ms at 10 ms clock resolution. All four structural checks passed. The observer had a 200 ms cutoff. This is one successful physical sample, not a worst-case bound. The earlier 30 ms result used a different launch path and cache snapshot. The difference cannot establish overhead.
 
 Separate ARM emulation tests rejected a stalled child at a 90 ms test cutoff and refused output exceeding 8 KiB. Neither left an unreaped child. No fault was injected on the miner. Fork, scheduling and final decoding can overrun a deadline, so an independent protection owner is still required. This observation changed no mining service and measured no pool throughput.
+
+## Reader statistics encoding, December 23
+
+At 21:06 UTC a low-priority Lua process on the G1 Mini decoded one installed statistics snapshot, then compared the original and [single-encode implementation](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/49) on the same table. The diagnostic ran each path once in that order, with a full garbage collection before each timed section. The initial read and decode, file write, rename and serial service were outside the timed sections.
+
+| Path | Elapsed (10 ms resolution) | Process CPU | Full encodes |
+|---|---:|---:|---:|
+| Original | 220 ms | 215.162 ms | 2 |
+| Candidate | 100 ms | 108.070 ms | 1 |
+
+The payloads matched byte for byte. The numeric payload length retains the old convention of counting bytes with the field set to zero, excluding the trailing newline. The candidate replaces one complete token and falls back to a second encode on ambiguity.
+
+This sample saved 120 ms elapsed and 107.092 ms CPU time. Both timings are long enough to justify measuring UART service gaps around actual publication. The test used a reconstructed table and a fixed order. It cannot establish a typical saving, how many frames arrived during publication, whether buffers overflowed or whether accepted work changed. No live reader was replaced.
