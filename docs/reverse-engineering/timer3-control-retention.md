@@ -34,3 +34,13 @@ V1's linked instructions at 0x17f38 through 0x17f44 write 0x4dd0ffff and park in
 Assuming coherent sampling within each read and one uninterrupted V1 sequence, phases 1 through 8 allowed at most eight full loops over at least 6.911648461 s. Each loop contains 2 × 67,108,864 decrement and branch instructions. Finishing before the CRC observation would require at least 24 more full loops in at most 4.001723711 s. That requires at least 804.95 million loop instructions/s, over 5.18 times the earlier upper average of 155.36 million/s. These are conditional bounds, not a clock measurement. Without a verified execution ceiling we cannot exclude a missed terminal followed by replacement.
 
 Preserve the last valid marker and the first incompatible receipt separately. Stop counting at that boundary. A CRC observation cannot establish successful completion, reset cause or load removal.
+
+## Unexpected status after a single work request
+
+Two guarded single-work captures each contained an A4 reply, a sensor status at +0.73 s from A4 enqueue, then five extra status frames. The first extras occurred at +9.91 and +10.21 s. Subsequent intervals were 5.00–5.01 s. The latter first extra falls inside the guarded V3 RUN-to-CRC observation window. Neither stream contained a startup banner. These work runs are separate from the A4-only dwells, which lack continuous post-sender UART evidence.
+
+Across seven asynchronous Timer3 captures, all 7,248 saved RX bytes reconcile to seven A4 replies, 124 status frames, 124 work acknowledgments and 28 proof frames. Every dispatch had one status followed by a matching generation acknowledgment. Of 117 acknowledgment-to-next-dispatch intervals, 99 lasted at least 15 seconds and 51 at least 25 seconds, with a maximum of 30.16 seconds. No extra status was recorded. Proof traffic can still occur. Final intervals to process exit are excluded because serial capture can end earlier.
+
+Offline Cortex-A7 emulation fed the saved guarded bytes and original work payloads to the thermal-span receiver with a synthetic session, first-job envelope and the observed event times. The first extra status failed at byte 24 in both cases with no confirmed start or status age renewal. The legacy captures do not supply the modern start acknowledgment. This tests the pending-launch path only.
+
+Use a repeated status without a matching start as a protocol failure. Do not wait for a second five-second interval, infer MCU reentry, or rely on this signal for shutdown. It first appeared well after six seconds from A4, and the actual fault onset is unknown.
