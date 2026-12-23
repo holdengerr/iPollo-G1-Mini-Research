@@ -275,3 +275,29 @@ Of the duplicates, 157 were adjacent repeats and six used a repeated submission 
 At fixed difficulty one and the historical 249 in 7211.59 seconds reference, a 20% increase over this exposure would require 609 accepts. Even a hypothetical positive reply for every decoded frame outside the duplicate classification gives only 550, leaving 59. This deliberately optimistic count is conditional on the observed classifications. It is not a reason to submit stale or invalid work. Investigate duplicate classification, losses before successful decoding and production of useful work before investing in post-decode retries.
 
 The experimental reader now checks write and flush return values separately from pool replies and records outstanding and abandoned submissions. The direct host preserves separate diagnostic totals on failed teardown without turning unresolved submissions into credit. No candidate was installed for this observation.
+
+## Two accepted proofs from one hybrid work dispatch
+
+In the December 4 V8 hour, generation 63 earned **two difficulty-one credits**. Both submissions shared the original work digest, pool generation and job ID. They had distinct nonces, proof digests, result digests and submit IDs. Both independently matched only generation 63.
+
+| Host event in seconds from dispatch 63 | First proof | Second proof |
+|---|---:|---:|
+| ACK enqueued | 2.99 | 20.42 |
+| Submission | 3.25 | 20.67 |
+| Positive pool reply | 3.48 | 20.85 |
+
+The second ACK enqueue followed dispatch 64 by 150 ms. That dispatch had the same height and pool generation but a different pool job ID and work digest. Equal height alone cannot establish validity. Neither the ACK gap nor the late observation dates extraction or proves that hashing continued after the first ACK.
+
+### Grouping by independently matched origin
+
+For each run join the independently verified result digest to its host candidate, then group by the sole matching generation. Order by observation and join pool responses through the submitted result. Check distinct proof digests within each run. A late first is the first observed proof for its origin seen under a later generation. Additional proofs follow an earlier observation for the same origin.
+
+| Hybrid run | Dispatches | Verified proofs | Origins with proofs | Late first | Additional | Credits on additional |
+|---|---:|---:|---:|---:|---:|---:|
+| V7 initial | 27 | 14 | 11 | 3 | 3 | 0 |
+| V7 later | 25 | 13 | 10 | 0 | 3 | 0 |
+| V8 hour | 149 | 57 | 51 | 5 | 6 | 1 |
+
+All 12 additional proofs appeared under later generations. Eight other late observations were the first result seen for their respective origins. Of 20 late matches, two earned credit. The other credited late match was the first observed proof for V8 generation 148. These data provide no basis for submitting quarantined results.
+
+For the direct pair, keep observation generation distinct from verified origin. A one-credit cap per dispatch would have excluded a real acceptance on this historical trace. Preserve clean replacement, session, expiry, uniqueness and final send checks. In a direct trial distinguish a second extraction observed before replacement from an older proof first seen after replacement. The hybrid evidence cannot establish the incidence of either behavior on the direct pair.
