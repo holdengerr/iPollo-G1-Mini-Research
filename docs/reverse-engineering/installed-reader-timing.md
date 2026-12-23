@@ -239,3 +239,21 @@ The first and last rows cover adjacent intervals. The last row does not depend o
 Under a separate constant-spacing model with fractional phase at both observations, a conservative outer interval for counter zero is 19.040 to 20.275 seconds after Linux boot. This extrapolation cannot independently establish the start. Neither the stock readings nor earlier hybrid Timer3 markers establish a worst-case latency for custom firmware.
 
 For the next protected timing experiment, collect simultaneous Timer0 and Timer1 service totals across multiple Timer3 restarts, bracketed by Linux monotonic time. With a common periodic input and exact service ratios the prediction is 500 and 5000 per Timer3 period. At a hypothetical 500 ms restart and the measured short-interval average, Timer0 predicts 499.404. Timer1 would give 5000 if unaffected or about 4941 if it paid the same fixed extra time per service. These are comparisons between models. Interrupt handlers differ. Track restart phase and missed or pending interrupts separately before selecting a timebase.
+
+## Longer installed-reader wall-energy comparison
+
+A new read-only observation bracketed one cached miner snapshot with two Shelly readings on December 23. The same pre-beta Lua reader and original tuned G22 were running. No service, firmware, tuning or relay change was made for this endpoint. The later window includes the earlier fan response test and failed health checks. These adjacent windows share a boundary and overlap previously reported samples.
+
+| Window | Reader seconds | Difficulty-one accepts | Work/min | Meter seconds | Wh | Mean W | Work/kWh |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Earlier | 5651 | 214 | 2.2722 | 5649.81 | 160.300 | 102.14 | 1335.0 |
+| Later | 7265 | 266 | 2.1968 | 7268.20 | 205.675 | 101.87 | 1293.3 |
+| Combined | 12916 | 480 | 2.2298 | 12918.00 | 365.975 | 101.99 | 1311.6 |
+
+Both corresponding meter differences in the later interval were 205.675 Wh. Crossing endpoints gave 205.556 and 205.794 Wh. Cached counts were four and seven seconds old and can predate the meter brackets. Using an earlier reading that preceded the opening publication by more than two minutes increases the indicated energy to 209.247 Wh, giving 1271.2 work/kWh for the same count. This is a sensitivity check. Meter accuracy, internal sampling latency and uninterrupted load attribution are unresolved. Device identity matched within the new bracket. Earlier records omitted the device ID. Meter uptime, wall clock and energy were consistent across the intermediate meter trace.
+
+The later conditional stationary Poisson 95% interval is 1.9407 to 2.4773 work/min, or 1142.5 to 1458.4 work/kWh holding indicated energy fixed. Relative to the earlier interval, the work/kWh ratio is 0.969 with an approximate independent Poisson interval of 0.809 to 1.160. Neither window is a matched beta.1 energy control.
+
+There were 334 good result replies, 66 duplicate classifications, one stale suppression, zero new pool rejects and 600 resynchronizations in the later interval. Subtraction leaves 267 candidate frames versus 266 positive pool replies. Asynchronous replies, skips and pending submissions at either endpoint preclude treating that difference as a lost proof. No reconnects or difficulty changes were recorded.
+
+Using the historical 249 accepts in 7211.59 seconds as a fixed planning reference, the later window would require 302, 377 or 502 accepts for 20%, 50% or 100% improvement. The gaps are 36, 111 and 236. These are count targets, not significance tests. The installed system provides a measured reference for a future direct-host comparison. No gain is attributed to an undeployed candidate.
