@@ -56,3 +56,21 @@ The table uses differences between the first and last cache samples within each 
 No reject or reconnect increments appeared. Status age subtracts the latest decoded status epoch from the cache read's ending whole second. Sampling and the capture's 25-second age check limit what these maxima can establish.
 
 The refresh reader used unbuffered frame-oriented reads and changed work handling. Its 101 accepts in 3,306.89 seconds yielded 1.8325 D1/min versus 77 in 2,207.06 seconds or 2.0933 for beta. The rate ratio was 0.875 with an approximate 95% interval of 0.651–1.178 under independent constant-rate Poisson counts, using log standard error sqrt(1/101 + 1/77). The interval omits run-to-run variation and selection effects. Zero resyncs alongside 29 duplicates did not demonstrate higher accepted work. These bundled changes cannot isolate buffering or establish a general performance ceiling. No matched wall energy was captured here.
+
+## When rail telemetry returned
+
+Every C08 arm first recorded a rail row in sample 009. Times are target uptime differences in seconds. Last absent uses the start of the cache read and first present uses its end, both relative to service return.
+
+| Run | Last absent | First present | First present from stop marker | Published age at read end (whole s) |
+|---|---:|---:|---:|---:|
+| a01 | 169.84 | 186.20 | 201.98 | 5 |
+| a02 | 170.88 | 187.71 | 205.61 | 6 |
+| a03 | 169.84 | 186.44 | 203.29 | 5 |
+| a04 | 171.80 | 188.26 | 206.39 | 6 |
+| a05 | 170.45 | 187.97 | 203.77 | 6 |
+
+These are sampling brackets. The first visible row was already five or six seconds old. Each arm subsequently showed 31 distinct rail publication epochs including that first one, with 31–32 seconds between successive distinct epochs. Publication age does not establish the acquisition age of every register.
+
+The staged service waits 180 seconds and checks the original supervisor generation before starting the monitor. Its stop path terminates the monitor and removes the cache. The [reference monitor source](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/miner/native/g1-railmon.c) loops without a Lua dependency and sleeps after each pass. It still relies on Linux, the shared bus lock and the G22 bridge. The [reference init script](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/init/custom-miner.init) also manages the monitor's lifetime.
+
+A service restart cannot preserve a 61-second cache deadline with this schedule. A reader-only transfer should retain the existing producer and verify continued publications on both sides. These runs did not demonstrate that transfer or independently measure DDR voltage.
