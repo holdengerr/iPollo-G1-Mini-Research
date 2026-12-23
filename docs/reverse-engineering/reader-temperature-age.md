@@ -150,3 +150,9 @@ At 21:06 UTC a low-priority Lua process on the G1 Mini decoded one installed sta
 The payloads matched byte for byte. The numeric payload length retains the old convention of counting bytes with the field set to zero, excluding the trailing newline. The candidate replaces one complete token and falls back to a second encode on ambiguity.
 
 This sample saved 120 ms elapsed and 107.092 ms CPU time. Both timings are long enough to justify measuring UART service gaps around actual publication. The test used a reconstructed table and a fixed order. It cannot establish a typical saving, how many frames arrived during publication, whether buffers overflowed or whether accepted work changed. No live reader was replaced.
+
+## Live statistics publication during normal operation (AR)
+
+On December 23 the installed reader and its parent remained on the matched boot. A passive observer sampled temporary file identity at nominal 25 ms intervals and matched it to the published inode after rename. The file opens before both encodes. Over 40.010 s, 14 observed publications linked successfully, with zero incomplete observations and a maximum recorded poll gap of 40 ms. Individual lower bounds were 170–220 ms and outer brackets 250–300 ms, allowing 10 ms for clock resolution. Summed lower bounds were 2.700 s (6.75% of elapsed time). Outer brackets summed to 3.830 s.
+
+Between first and last samples of the same temporary inode, the reader accumulated 279 of 365 process CPU ticks (76.4%). This includes work other than encoding. The UART interrupt counter advanced 14 times overall and zero times in those sampled interiors. Short publications and edge events can escape observation. Interrupts mix directions and do not identify frames. The CPU cost supports the single-encode change, but this capture establishes neither proof loss nor a throughput gain. Keep the encoder identical in both arms of a buffering comparison.
