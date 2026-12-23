@@ -57,3 +57,18 @@ The installed Lua reader later reported a missing temperature, a zero sentinel f
 The extended interval includes the first 4903 seconds reported above. Across 7268 reader seconds there were 278 difficulty-one accepts, two rejects and two stale suppressions. The rate was 2.295/min. Relative to the unmatched historical beta.1 sample of 249 accepts in 7211.59 seconds, the rate ratio was 1.108 with a conditional exact 95% interval of 0.930–1.320, obtained by binomial inversion conditional on the total count under independent stationary Poisson assumptions.
 
 The available pre-observation meter readings differed by 206.151 Wh over 7267.40 seconds, approximately 102.12 W. The missing closing bracket and temperature gap exclude this interval from thermal qualification and matched efficiency comparisons. It does not demonstrate a performance improvement.
+
+## Fan response with the original reader still running
+
+With fresh temperature data, the original automatic controller active and its configured range verified as 50–100%, we issued one 100% request through the installed fan helper. We left all four tachometer inputs and the temperature feed running. The helper returned zero with its exact success line. The existing binary can return zero after a driver error, so the response evidence comes from the tachometer readings.
+
+| Fan | Before | Third new publication | Median of publications 3–16 | After |
+|---|---:|---:|---:|---:|
+| 1 | 2550 | 4600 | 4600 | 4650 |
+| 2 | 2575 | 4600 | 4500 | 4525 |
+| 3 | 2525 | 4550 | 4525 | 4575 |
+| 4 | 2500 | 4500 | 4500 | 4550 |
+
+Values are reported RPM. In 181 polls at nominal 100 ms spacing over 18 seconds, the tachometer file published 16 new records after the first poll. The third appeared by 3.17 seconds after the start of the request, allowing for uptime granularity. Every later reading through the post-check was at least 4475. The monitor reports rising edges multiplied by 25. This verifies a speed response without calibrating absolute RPM or measuring electrical duty.
+
+The original Lua controller still reported its own 50% request in the post-check. Its cached field cannot confirm the physical fan state. Temperature went from 57.66 to 56.67 °C. The short interval does not establish steady-state cooling performance. No sensor failure was induced, no lower setting was commanded and no candidate firmware was installed. This test does not verify automatic intervention or protection through host loss.
