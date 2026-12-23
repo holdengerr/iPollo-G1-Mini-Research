@@ -333,3 +333,20 @@ The final 49 minutes included 136 good result replies, 29 duplicate classificati
 For Z to AC the conditional Poisson 95% interval was 1.790–2.639 D1/min, equivalent to 1052–1551 D1/kWh at fixed measured energy. The opening and closing publications were seven and six seconds old. Opposite meter brackets give 83.247–83.485 Wh. This spread excludes unknown meter accuracy and sample latency. The combined window includes earlier diagnostics and a fan intervention. Meter continuity relies on the designated mapping and advancing clocks and cumulative energy. These are reader-reported credits.
 
 Against the historical 249 D1 in 7211.59 s, the combined point estimate was +7.2% with an approximate independent Poisson log-ratio 95% interval of −7.6% to +24.4%. The observed count fell 70, 235 and 508 D1 short of the +20%, +50% and +100% point targets. Conditions were unmatched. No target is established. A provisional +30% efficiency comparison against B to AC would require 1698.3 D1/kWh.
+
+## Can a constant Linux clock error explain Timer0?
+
+Under a constant relative clock rate, the answer is no. The original MCU recorded 126,449 Timer0 services over 126.59–126.61 Linux seconds in the F–G observations. Exactly 1,000 services per controller second would require Linux to run 1,107–1,281 parts per million fast, allowing one service of phase. The longer B–AC observation permits at most 30.14 ppm fast.
+
+| Observation window | Linux seconds per controller second, deviation in ppm |
+|---|---:|
+| B–C before the timer observations | −104.58 to +94.56 |
+| F–G around the timer observations alone | −4022.24 to +4328.76 |
+| Z–AC after the timer observations | −192.51 to +203.91 |
+| B–AC spanning the full interval | −34.89 to +30.14 |
+
+For each observation use the controller monotonic timestamp after the first meter response and before the second request. These enclose the miner read. Use the first and last Linux uptime stamps inside the sample. For earlier and later samples, divide the outer Linux span minus 10 ms by the outer controller span for a lower bound. Divide the inner Linux gap plus 10 ms by the inner controller gap for an upper bound. The 10 ms allows for uptime truncation. All fifteen pairwise comparisons across B, C, F, G, Z and AC intersect. The combined range implies 998.694–998.916 measured services per controller second. These are timing bounds under a model, not statistical confidence intervals.
+
+Both non-overlapping comparison windows separately exclude the required constant offset. B–AC contains F–G and is not another timer trial. F–G alone allows a transient clock change. The calculation assumes one boot, continuous controller monotonic time comparable across processes and coherent counter reads. Neither device is an absolute calibration reference. No missed-interrupt count follows.
+
+For a future protected run at the same observed count, an independent elapsed-time lower bound above 126.450 seconds would exclude exact 1 ms spacing even without extrapolating clock stability. With a nominal 126.590 seconds this leaves less than 140 ms for all uncertainty in that lower bound. Use closely bracketed counter observations and compare Timer0 and Timer1 across Timer3 restarts. Retain independent protection and existing deadlines.
