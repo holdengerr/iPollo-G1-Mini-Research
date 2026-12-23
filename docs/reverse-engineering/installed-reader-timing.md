@@ -318,3 +318,18 @@ Two of the 11 received positive pool replies in the hybrid run. No direct loss r
 A separate read-only diagnostic projected each late case into two started jobs. It found the unique older origin in all 11 and returned no candidate for a different session, clean cutoff, expired origin or additional matching job. The projection omits intermediate jobs. This diagnostic never commits or acknowledges a proof.
 
 Keep the original tag for lifecycle, retries and ACKs. Preserve a separate verified origin for eligibility and credit. Changing only the verifier would leave preview, pending storage, durable receipt lookup and scoring inconsistent. Until both identities survive those paths, retain the current rejection behavior.
+
+## Later installed-reader energy and delivery window
+
+At the December 23 10:28 UTC endpoint the same pre-beta reader and original G22 reported 57.37 °C, four fans at 2525–2600 RPM and one observed UART owner. No change to clocks, services, firmware, cooling or relay during this endpoint. The installed host reported difficulty one with unchanged difficulty and reconnect counters.
+
+| Interval | Reader seconds | Accepted D1 | D1/min | Meter seconds | Wh | Mean W | D1/kWh |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Z to AC | 2940 | 107 | 2.1837 | 2939.08 | 83.366 | 102.11 | 1283.5 |
+| B to AC including earlier windows | 15856 | 587 | 2.2212 | 15857.08 | 449.341 | 102.01 | 1306.4 |
+
+The final 49 minutes included 136 good result replies, 29 duplicate classifications, 107 additional accepts, zero additional rejects and zero additional stale suppressions. The duplicate classification alone does not establish unique lost work. Resynchronizations fell from 600 in 7265 s to 161 in 2940 s, or 4.96 to 3.29 per minute. Accepted difficulty per minute moved from 2.197 to 2.184. These adjacent periods provide no evidence that reducing resynchronizations alone would restore proportional throughput. They do not isolate a causal effect.
+
+For Z to AC the conditional Poisson 95% interval was 1.790–2.639 D1/min, equivalent to 1052–1551 D1/kWh at fixed measured energy. The opening and closing publications were seven and six seconds old. Opposite meter brackets give 83.247–83.485 Wh. This spread excludes unknown meter accuracy and sample latency. The combined window includes earlier diagnostics and a fan intervention. Meter continuity relies on the designated mapping and advancing clocks and cumulative energy. These are reader-reported credits.
+
+Against the historical 249 D1 in 7211.59 s, the combined point estimate was +7.2% with an approximate independent Poisson log-ratio 95% interval of −7.6% to +24.4%. The observed count fell 70, 235 and 508 D1 short of the +20%, +50% and +100% point targets. Conditions were unmatched. No target is established. A provisional +30% efficiency comparison against B to AC would require 1698.3 D1/kWh.
