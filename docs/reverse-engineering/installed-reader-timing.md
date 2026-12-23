@@ -386,3 +386,19 @@ All times are seconds from the original notification in the buffered host log. T
 The bounded direct worker sets 30 seconds from registration, enters drain with 1.8 seconds remaining when that assignment controls the deadline and reserves 300 ms for stopping. Drain stops launches and refreshes while servicing pending work. Earlier outer bounds can shorten the window. In both late-credit cases the next logged notification followed the 28.2-second threshold. Holding the logged timings fixed and applying that assignment deadline, neither later launch fits and both submissions pass the 29.7-second supervisory cutoff. The second 63 submission also exceeds the original 30 seconds.
 
 The earlier-origin test establishes correct routing under controlled eligibility. It does not show recoverable credits on this historical timeline. Clean flags were absent from the saved events, and arrival times, dispatch timing and MCU behavior may change under the direct host. The figures are not predicted losses. Measure notification to dispatch, time to first extraction and remaining validity at submission separately. Keep original expiry and protective stop margins.
+
+## Earlier proofs cluster immediately after work acceptance
+
+Three archived hybrid runs separate by proof origin when measured from the host's work acceptance record to ACK enqueue. Each proof was matched independently against dispatched work. Times are rounded to milliseconds.
+
+| Run | Earlier origin | Earlier range (ms) | Current origin | Fastest current (ms) |
+|---|---:|---:|---:|---:|
+| V7 initial | 6 | 20–40 | 8 | 1740 |
+| V7 later | 3 | 40–50 | 10 | 570 |
+| V8 hour | 11 | 30–40 | 46 | 1680 |
+
+For each proof, subtract the work_accepted timestamp for its observed generation from the cmd05_enqueued timestamp. Partition by whether the independent match equals that generation. In V8 nine earlier results took about 30 ms and two took 40 ms. Adjacency alone is common in both groups.
+
+The V8 receive stream accounts for 12,994 bytes in order, including an eight-byte initial reply, 149 sensor and acceptance pairs of eight bytes each per frame, and 57 results of 186 bytes. Each result matches its recorded digest. The stream lacks byte timestamps. For jobs 89 and 105 the result frames begin at offsets 7756 and 9314. ACK enqueue at ages 28.88 and 28.92 seconds cannot settle whether the host first saw either frame during a 28.2–28.9 second listening window.
+
+Prioritize observing the replacement boundary. For each earlier match, order MCU extraction, enqueue and first transmit against acceptance of the new work. A pre-replacement enqueue followed by post-replacement transmission would demonstrate queue retention. A later extraction requires checking when the result became visible to the MCU. Preserve observation gaps. Host timing alone cannot distinguish buffered delivery from late extraction. Keep checking proof origin and pool eligibility independently of timing. This selected hybrid sample supplies no latency threshold for rejecting work and no estimate of throughput gain.
