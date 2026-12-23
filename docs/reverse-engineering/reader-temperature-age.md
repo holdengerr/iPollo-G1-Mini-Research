@@ -111,3 +111,17 @@ A handoff must exclude competing service actions before initialization. The comp
 At 20:37 UTC a read-only comparison on the expected boot matched the installed shell and executable flock against the extracted v022 BusyBox binary, and rc.common against the extracted dispatch script. No service or lock action ran on the target.
 
 [The proposed start and restart change](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/48) was tested separately under ARM emulation. A function-level temporary descriptor close in an earlier version left a saved lock reference in a delayed background shell. Closing the descriptor in that shell before sleep and at daemon launch sites allowed the next start while the shell remained alive. The local test uses inert service bodies. This does not establish physical lock behavior, monitor continuity or protection against an already queued delayed rail launch.
+
+## When recovery counters advanced together
+
+The five archived C08 cold starts used the former asynchronous rail launch. For each run, take the first sample containing a rail row as the baseline. Find the first subsequent sample where the rail epoch exceeds the baseline observation wall second by more than one second and both the UART status count and accepted count exceed baseline. Times below use the end of the target uptime sampling bracket. The boot, reader and supervisor generations remained fixed within each run. Input files were checked against the local trial manifests.
+
+| Trial | First rail row after service return (s) | All three advances after service return (s) | Additional wait (s) |
+|---|---:|---:|---:|
+| a01 | 186.20 | 217.95 | 31.75 |
+| a02 | 187.71 | 219.12 | 31.41 |
+| a03 | 186.44 | 218.20 | 31.76 |
+| a04 | 188.26 | 220.85 | 32.59 |
+| a05 | 187.97 | 220.48 | 32.51 |
+
+The second observation cost about one publication interval in these runs. A positive cached acceptance count alone can precede the first rail row. Use the delay to budget follow-up observation separately from immediate fault response. The samples do not prove uninterrupted protection, bound future pool response time or identify register acquisition times. The archive lacks the complete decision and producer evidence required for a live recovery verdict. [PR48](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/48) changes when recovery start returns, so its elapsed times must be measured separately.
