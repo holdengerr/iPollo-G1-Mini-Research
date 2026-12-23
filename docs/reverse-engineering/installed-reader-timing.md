@@ -301,3 +301,20 @@ For each run join the independently verified result digest to its host candidate
 All 12 additional proofs appeared under later generations. Eight other late observations were the first result seen for their respective origins. Of 20 late matches, two earned credit. The other credited late match was the first observed proof for V8 generation 148. These data provide no basis for submitting quarantined results.
 
 For the direct pair, keep observation generation distinct from verified origin. A one-credit cap per dispatch would have excluded a real acceptance on this historical trace. Preserve clean replacement, session, expiry, uniqueness and final send checks. In a direct trial distinguish a second extraction observed before replacement from an older proof first seen after replacement. The hybrid evidence cannot establish the incidence of either behavior on the direct pair.
+
+## V8 proof tags replayed through direct ARM admission
+
+The recorded hybrid dispatches and replies were replayed offline through the direct admission function under QEMU with the real work verifier. The replay used all 149 work frames and 57 result frames, checked in order against the host digests. Session, start confirmation, eligibility, height and deadlines were synthetic to isolate the choice of tag. The commit sink recorded the selected job in memory only.
+
+| Input | ARM result |
+|---|---|
+| 46 current matches, observed job tag | 46 admitted |
+| 11 prior matches, observed job tag | 11 invalid |
+| Same 11, independently verified original job tag | 11 admitted |
+| Same 11 original tags behind a clean cutoff | 11 stale |
+
+Two of the 11 received positive pool replies in the hybrid run. No direct loss rate follows. The hybrid log cannot establish the tag a direct MCU would have sent or whether direct clean flags and deadlines would have permitted these proofs.
+
+A separate read-only diagnostic projected each late case into two started jobs. It found the unique older origin in all 11 and returned no candidate for a different session, clean cutoff, expired origin or additional matching job. The projection omits intermediate jobs. This diagnostic never commits or acknowledges a proof.
+
+Keep the original tag for lifecycle, retries and ACKs. Preserve a separate verified origin for eligibility and credit. Changing only the verifier would leave preview, pending storage, durable receipt lookup and scoring inconsistent. Until both identities survive those paths, retain the current rejection behavior.
