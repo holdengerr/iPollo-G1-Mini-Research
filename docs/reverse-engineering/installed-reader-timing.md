@@ -191,3 +191,13 @@ The installed reader opens a single buffered Lua update stream and reads 256 byt
 For two aligned 186-byte replies, the initial read retains 70 bytes of the second reply. Losing the rest puts a subsequent header at position 71 in that partial frame. Eight earlier bytes shift this to 63 if a write occurs at that read boundary. An earlier status alone need not trigger a write. The test isolates a software mechanism. It does not measure coalescing on the actual UART or establish the cause of any particular physical resynchronization.
 
 Reproduce under Linux with QEMU user mode in firmware commit 1af2101 using `python3 -B scripts/test-serial-update.py /path/to/extracted-arm-root`. The native direct reactor uses descriptor reads and writes and has no shared Lua stream. Compare receiver byte continuity, status freshness and pool outcomes separately.
+
+## Decision age after a delayed status
+
+A separate passive observation showed the recorded fan decision had advanced by 300 seconds between snapshots taken 248 target wall seconds apart. Its age fell from 75 to 23 seconds. The temperature was 57.34 C at age 11 seconds and all four tachometers reported 2525 to 2625 RPM. This confirms a later decision. It cannot establish control cadence through the gap or successful physical application. The earlier failed observation remains excluded from qualification.
+
+With no usable sysfs input, the installed reader can clear stale sensor data, advance its internal polling time and return without a new percentage after a previous valid UART temperature. A later UART decode can update the displayed control temperature before another decision. A stalled loop could also leave an old timestamp. The snapshot cannot distinguish these paths.
+
+Firmware candidate 226ed9c preserves the temperature and reason at each command decision before helper execution. A non-temperature fallback uses -999 with an explicit reason. A later sensor read cannot rewrite this pair. ARM Lua checks covered a 70-second gap before a fresh decode, regular control turns during missing input, an urgent hot reading and a failed PWM helper. These are software observations only.
+
+The longer same-boot interval from reader seconds 8359 to 13398 includes the earlier failed observations. At difficulty one, 191 accepts in 5039 seconds give 2.2743 difficulty per minute (conditional stationary Poisson 95% interval 1.9632 to 2.6207). There were 250 good result replies, 57 duplicates, one stale suppression, no new pool rejects, 390 resynchronizations and 200 job writes. The counters do not form a joined proof ledger. No difficulty changes or reconnects were recorded. This overlaps the shorter samples and supplies neither a matched control nor a measured efficiency comparison.
