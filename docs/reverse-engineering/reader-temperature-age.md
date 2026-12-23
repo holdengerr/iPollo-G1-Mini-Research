@@ -105,3 +105,9 @@ At 20:33 UTC a read-only comparison on the expected miner boot matched both inst
 * [Admin controls](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/cgi/g1-admin#L416-L424) can queue start, stop, restart and reboot independently of the old supervisor. [Service start](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/init/custom-miner.init#L160-L195) clears published state and can initialize the MCU before a replacement supervisor is visible.
 
 A handoff must exclude competing service actions before initialization. The comparison cannot establish whether a request was pending, whether a monitor was running or what other scheduled actions existed. No service change or mining comparison occurred.
+
+## Installed service lock runtime, December 23
+
+At 20:37 UTC a read-only comparison on the expected boot matched the installed shell and executable flock against the extracted v022 BusyBox binary, and rc.common against the extracted dispatch script. No service or lock action ran on the target.
+
+[The proposed start and restart change](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/48) was tested separately under ARM emulation. A function-level temporary descriptor close in an earlier version left a saved lock reference in a delayed background shell. Closing the descriptor in that shell before sleep and at daemon launch sites allowed the next start while the shell remained alive. The local test uses inert service bodies. This does not establish physical lock behavior, monitor continuity or protection against an already queued delayed rail launch.
