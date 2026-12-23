@@ -24,3 +24,13 @@ The software gap requires at least 34 × 16,777,216 loop iterations from event 1
 One possible schedule reproduces every count and phase at the recorded read returns. Assume phase one starts at A4, a uniform 680 ms per gap, the first service at 637.5 ms and negligible read delay. Each predicted last service falls within its observed phase, so no later phase marker would have replaced it. These assumptions illustrate ambiguity. The physical timer period and worst-case response remain unknown.
 
 For a future authorized dwell, distinguish first pending observation from actual service while retaining the gap. Record whether pending arrived before the gap opened and whether the notice branch executed. Sparse GPIO levels alone cannot answer either question.
+
+## Distinguishing dwell completion from slot replacement
+
+The three archived A4 exchanges share a Linux boot ID. That establishes a common host timebase, with no corresponding MCU boot identifier. In V1 the read starting at +8.004119753 s saw phase 8. The read ending at +12.005843464 s saw the original loader CRC. V3 had no scheduled witnesses and only a late CRC at +102.348511507 s. V4 still showed service 35 at +24.009536 s. Each offset uses that run's A4 write return.
+
+V1's linked instructions at 0x17f38 through 0x17f44 write 0x4dd0ffff and park indefinitely. Natural completion alone cannot explain the CRC. A reset, another writer or a changed read path remains possible.
+
+Assuming coherent sampling within each read and one uninterrupted V1 sequence, phases 1 through 8 allowed at most eight full loops over at least 6.911648461 s. Each loop contains 2 × 67,108,864 decrement and branch instructions. Finishing before the CRC observation would require at least 24 more full loops in at most 4.001723711 s. That requires at least 804.95 million loop instructions/s, over 5.18 times the earlier upper average of 155.36 million/s. These are conditional bounds, not a clock measurement. Without a verified execution ceiling we cannot exclude a missed terminal followed by replacement.
+
+Preserve the last valid marker and the first incompatible receipt separately. Stop counting at that boundary. A CRC observation cannot establish successful completion, reset cause or load removal.
