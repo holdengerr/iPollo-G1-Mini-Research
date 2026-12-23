@@ -350,3 +350,23 @@ For each observation use the controller monotonic timestamp after the first mete
 Both non-overlapping comparison windows separately exclude the required constant offset. B–AC contains F–G and is not another timer trial. F–G alone allows a transient clock change. The calculation assumes one boot, continuous controller monotonic time comparable across processes and coherent counter reads. Neither device is an absolute calibration reference. No missed-interrupt count follows.
 
 For a future protected run at the same observed count, an independent elapsed-time lower bound above 126.450 seconds would exclude exact 1 ms spacing even without extrapolating clock stability. With a nominal 126.590 seconds this leaves less than 140 ms for all uncertainty in that lower bound. Use closely bracketed counter observations and compare Timer0 and Timer1 across Timer3 restarts. Retain independent protection and existing deadlines.
+
+## Shared restart as a possible amplifier of timer reload semantics
+
+The recovered initialization writes 200000, 20000, 4000000 and 100000000 for channels 0–3. The interrupt handler samples pending flags separately and posts a Timer3 notice. Foreground code later writes control 0 then 3. Whether that sequence discards partial periods is unknown.
+
+Assume for this comparison only a 200 MHz input relative to the controller clock, the constant Linux clock scale bounds above, and exactly one timely service per expiration. Without a phase reset, the minimum Timer0 increments over F–G would be 126586 for period N or 126585 for period N+1, versus 126449 observed. Changing the inclusive counting convention alone cannot explain the difference under these assumptions.
+
+With a common phase origin and period N+1 the nominal last edge of each faster channel trails the first Timer3 expiration by a different amount. For a load ratio k, the offset is k(N+1) minus (100000000+1), or k−1 input clocks.
+
+| Channel | Nominal edge | Offset in clocks | At modeled 200 MHz |
+|---|---:|---:|---:|
+| Timer2 | 25 | 24 | 0.120 µs |
+| Timer0 | 500 | 499 | 2.495 µs |
+| Timer1 | 5000 | 4999 | 24.995 µs |
+
+A restricted sensitivity test assumes simultaneous phase cancellation and restart between zero and 4999 clocks after Timer3, no disabled dwell, no pending carry or service lag, and an edge exactly at cancellation counted first. The upper bound is chosen at the last modeled threshold, not measured. At most 254 resets fit across the observation, including partial endpoint periods. Period N could discard at most 6.35 Timer0 periods of fractional progress. For N+1 to fit, **133–166 resets would have to precede the 500th Timer0 edge**. These are necessary model conditions, not measured reset counts.
+
+For the latter bound, let P=200001. Elapsed input clocks minus 126449P equal discarded phase plus the change in endpoint phase, whose magnitude is less than P. Each early reset discards at least P−499 clocks and less than P. Each remaining reset discards at most 4500 clocks. Apply the lower and upper elapsed bounds to these inequalities.
+
+A discriminating trace should identify actual phase cancellation separately from the interrupt notice and control writes. Under the stated model, a complete common period with only 499 Timer0 expirations cannot have 5000 Timer1 expirations. Such an observation with service completeness and boundaries verified would reject the model. Track pending carry, disabled dwell and interrupt delays before interpreting service counts as expirations. Equality ordering, input frequency and reset semantics remain unresolved. No change to runtime timing or protection follows.
