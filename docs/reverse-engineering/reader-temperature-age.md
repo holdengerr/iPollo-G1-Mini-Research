@@ -74,3 +74,17 @@ These are sampling brackets. The first visible row was already five or six secon
 The staged service waits 180 seconds and checks the original supervisor generation before starting the monitor. Its stop path terminates the monitor and removes the cache. The [reference monitor source](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/miner/native/g1-railmon.c) loops without a Lua dependency and sleeps after each pass. It still relies on Linux, the shared bus lock and the G22 bridge. The [reference init script](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/init/custom-miner.init) also manages the monitor's lifetime.
 
 A service restart cannot preserve a 61-second cache deadline with this schedule. A reader-only transfer should retain the existing producer and verify continued publications on both sides. These runs did not demonstrate that transfer or independently measure DDR voltage.
+
+## What selective retirement established on December 4
+
+The Stage B stop receipt recorded the original supervisor and Lua reader retiring before the remaining Stratum process. The operator separately retired that process and the rail monitor. The independent tachometer producer survived. The two tach rows in the initial stop receipt shared one timestamp, so they provide only one sample. The initial command ended with exit 2 before its positive stop receipt. Later independent observations established quiescence.
+
+| Census | Processes enumerated / inspected | Scan duration (ms) | End relative to first scan start (s) |
+|---|---:|---:|---:|
+| Initial | 69 / 68 | 13.98 | 0.014 |
+| Reconciled | 74 / 73 | 15.48 | 50.560 |
+| Isolated | 69 / 68 | 13.91 | 99.712 |
+| Diagnostic | 69 / 69 | 12.44 | 114.375 |
+| Confirmation | 69 / 69 | 12.57 | 142.294 |
+
+The same-boot intervals include gaps between operator actions. They establish neither continuous churn nor a minimum release duration. The complete inventories were obtained with the old rail monitor absent. A reader-only transfer must separately confirm pool retirement, UART release and retained monitoring before admitting work. The [reference supervisor](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/bin/g1m-miner-supervisor) waits for its direct child during a controlled stop and otherwise has a restart loop. The [boot-health monitor](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/bin/v028-g1m-boot-health.sh) logs missing acceptance or telemetry after its grace period. It provides no automatic reader restoration in those branches.
