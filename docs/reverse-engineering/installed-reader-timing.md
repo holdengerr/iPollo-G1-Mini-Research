@@ -402,3 +402,19 @@ For each proof, subtract the work_accepted timestamp for its observed generation
 The V8 receive stream accounts for 12,994 bytes in order, including an eight-byte initial reply, 149 sensor and acceptance pairs of eight bytes each per frame, and 57 results of 186 bytes. Each result matches its recorded digest. The stream lacks byte timestamps. For jobs 89 and 105 the result frames begin at offsets 7756 and 9314. ACK enqueue at ages 28.88 and 28.92 seconds cannot settle whether the host first saw either frame during a 28.2–28.9 second listening window.
 
 Prioritize observing the replacement boundary. For each earlier match, order MCU extraction, enqueue and first transmit against acceptance of the new work. A pre-replacement enqueue followed by post-replacement transmission would demonstrate queue retention. A later extraction requires checking when the result became visible to the MCU. Preserve observation gaps. Host timing alone cannot distinguish buffered delivery from late extraction. Keep checking proof origin and pool eligibility independently of timing. This selected hybrid sample supplies no latency threshold for rejecting work and no estimate of throughput gain.
+
+## V8 stops polling between results and new work
+
+The hour-v3 candidate MCU image matches V8 (SHA-256 prefix 1941ad3ff204b35d). In the corresponding source, async_poll_once collects a single frame, clears READY, sends it and enters ACK_PENDING. A valid ACK enters IDLE and emits the next ARM marker. Neither phase polls ASIC READY. Only the first staging checks for READY low. Subsequent staging writes work and RUN, replies with work acceptance, then allows polling. There is no MCU software proof queue in this implementation.
+
+Of 57 results, 56 had a subsequent dispatch. Match each successful next ARM witness by generation, then take the interval from its logged observation to the logged pool notification selected for that dispatch. Count zero if the notification was already logged. Both endpoints fall inside the period without READY polling for positive intervals. The dispatch timestamp follows serial flush and would overstate the known interval.
+
+| Next assignment outcome | Transitions | Positive intervals | Logged seconds |
+|---|---:|---:|---:|
+| Earlier proof origin | 11 | 11 | 232.61 |
+| Current proof origin | 19 | 13 | 143.02 |
+| No observed proof | 26 | 21 | 245.49 |
+
+The positive spans total 621.12 s of the 3,600.09 s host window (17.25%). Allowing 10 ms per positive span for host uptime quantization gives approximately 620.67 s. This measures a subset of time without MCU proof polling. ASIC activity, result availability and recoverable work during these spans remain unknown. These spans overlap earlier ACK-to-dispatch accounting.
+
+All 11 earlier-origin results followed spans of 1.59–29.65 s. V8 collected them after work replacement. Its software could not have queued those frames before replacement. To distinguish retained READY from later completion, prioritize observing READY before staging and at the first poll after RUN, with generation and extraction order, once qualified. Keep the direct runtime's separate queue analysis independent.
