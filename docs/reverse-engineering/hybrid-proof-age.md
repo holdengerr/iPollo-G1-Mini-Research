@@ -32,6 +32,30 @@ The interval most relevant to postponing refresh was 12 to under 24 seconds. V8 
 
 Group whole generations by dispatch time in twelve consecutive five-minute cohorts. Draw twelve cohorts with replacement, using the same draw for both age groups. For each group divide total current matches by summed exposure. Divide the 12 to under 24 second rate by the early rate. In 50,000 draws using Python Random(71).choices, the middle 95% ranged from 0.77 to 3.47. Six ten-minute cohorts instead gave 1.12 to 3.21. This instability and the selection of surviving work prevent interpreting either range as a confidence interval for a policy effect.
 
+## Waiting for new work after an ACK
+
+All durations below are seconds from the saved host monotonic event stream. An ACK timestamp denotes host enqueue. ARM denotes the host's read of the exact next-generation marker. These are neither MCU transition timestamps nor measurements of ASIC idle time.
+
+| Window | ACKs with next dispatch | ACK to dispatch, total (median) | ACK to ARM | ARM to next job event | Job event to dispatch | ARM to dispatch when job already seen |
+|---|---:|---:|---:|---:|---:|---:|
+| V7 initial | 13 | 219.35 (13.70) | 1.33 | 216.11 across 12 | 1.85 | 0.06 across 1 |
+| V7 later | 13 | 203.36 (12.27) | 1.40 | 199.89 across 13 | 2.07 | No cases |
+| V8 hour | 56 | 642.17 (10.405) | 13.49 | 621.12 across 45 | 7.00 | 0.56 across 11 |
+
+Each row partitions its paired total. In all 12 cases with no pool notification after ARM, a pool job had already appeared since the prior dispatch. The following dispatch took at most 0.06 s from ARM. V8 generation 5 illustrates the other case. Relative to ACK, the observed ARM was at 0.10 s, the job event at 29.62 s and the dispatch at 29.77 s. This comparison consistently uses the host event timestamps. A separate reduction with raw reader-return timestamps can differ by a few milliseconds per observation.
+
+The final ACK in V7 initial and in V8 had no next dispatch. ACK to run end was 7.82 and 15.69 s respectively, of which 7.66 and 15.43 s followed ARM. Those incomplete intervals are outside the table.
+
+**Older results cluster around these waits.** All 20 independently prior-work matches followed a dispatch preceded by a post-ARM job wait. All 19 such matches with another dispatch also preceded another job wait. Waits before and after these matches overlap when they occur in chains. Counting each paired ACK-to-dispatch interval once if it borders a prior-work match gives 193.23 s in V7 initial, 117.35 s in V7 later and 271.52 s in V8. The timestamps cannot identify when the older proof became ready or establish that waiting caused it.
+
+### Why the host waited
+
+The V7 and V8 launchers selected `G1_REQUIRE_DISTINCT_PREPOW=1`. The shared hybrid MCU core switches to idle on a valid ACK and publishes the next ARM marker. Its normal result poll requires the running phase. The [V8 host](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/648985531b13d755eb75c8c668a1a6f76e278f87/experimental/continuous-host/hour-height-aware-dwell40-v1/base_hour_v3.lua#L469-L503) clears current work, waits for the next ARM and tests the latest pre-proof header against the last dispatched one. An identical header fails the outer eligibility check even for a new seed. The 20-second changed-job dwell applies only while current work exists. It cannot explain a wait after current work has been cleared. All 27, 25 and 149 dispatched headers were distinct within their respective runs.
+
+In the direct source a valid ACK retires the matching result slot. The active job remains in place and subsequent foreground turns check READY with work present. The host can issue a fresh seed after the 12-second interval from issue, subject to eligibility, service deadlines and drain limits. ACK itself neither forces a new launch nor requires another distinct header. The direct architecture therefore addresses the observed scheduling restriction in code. Whether useful physical work continues after ACK remains a separate question.
+
+The paired V8 waits span 17.84% of the hour. The program could already have a proof awaiting delivery during a wait. The next measurement should count extractions that follow an observed retirement on the same generation, keeping rescues separate. A new launch after every proof would consume the trial budget and interrupt any work still running.
+
 ## Proposed comparison
 
 Compare 12 s and 24 s by changing only same-work refresh at the existing baseline. Keep current-job revocation, new notifications, proof matching, retry cadence, recovery, protection and the 60 s / 20 RUN limits identical. Alternate the two settings in matched blocks. Report actual intervals that reached a refresh opportunity, including which ones were cut short by replacement, rescue limit or stop. A short window without a refresh opportunity cannot distinguish these policies.
