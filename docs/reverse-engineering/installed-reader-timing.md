@@ -257,3 +257,21 @@ The later conditional stationary Poisson 95% interval is 1.9407 to 2.4773 work/m
 There were 334 good result replies, 66 duplicate classifications, one stale suppression, zero new pool rejects and 600 resynchronizations in the later interval. Subtraction leaves 267 candidate frames versus 266 positive pool replies. Asynchronous replies, skips and pending submissions at either endpoint preclude treating that difference as a lost proof. No reconnects or difficulty changes were recorded.
 
 Using the historical 249 accepts in 7211.59 seconds as a fixed planning reference, the later window would require 302, 377 or 502 accepts for 20%, 50% or 100% improvement. The gaps are 36, 111 and 236. These are count targets, not significance tests. The installed system provides a measured reference for a future direct-host comparison. No gain is attributed to an undeployed candidate.
+
+## Accounting for the reader's complete result frames
+
+A separate passive check stopped because the cached temperature was 44 seconds old against a 29-second limit. It was already 37 seconds old at publication. The recorded fan decision was 16 seconds old. Four tachometers reported 2625 to 2700 RPM. The check was not retried. Its partial counters cover the reader's lifetime and overlap the previous observations.
+
+| Classification at 14692 reader seconds | Count |
+|---|---:|
+| Checksum-valid result replies | 713 |
+| Classified duplicates | 163 |
+| Skips | 7 |
+| Positive pool replies | 541 |
+| Negative pool replies | 2 |
+
+Of the duplicates, 157 were adjacent repeats and six used a repeated submission key. Four skips were unknown results and three were current-job mismatches. Both rejects reported job not found. No pending timeouts or reconnects were recorded. The 543 inferred insertions into the pending table equal the number of pool replies in this snapshot. This equation does not identify which earlier interval contained a particular skip, validate duplicate identities or count ASIC-generated proofs.
+
+At fixed difficulty one and the historical 249 in 7211.59 seconds reference, a 20% increase over this exposure would require 609 accepts. Even a hypothetical positive reply for every decoded frame outside the duplicate classification gives only 550, leaving 59. This deliberately optimistic count is conditional on the observed classifications. It is not a reason to submit stale or invalid work. Investigate duplicate classification, losses before successful decoding and production of useful work before investing in post-decode retries.
+
+The experimental reader now checks write and flush return values separately from pool replies and records outstanding and abandoned submissions. The direct host preserves separate diagnostic totals on failed teardown without turning unresolved submissions into credit. No candidate was installed for this observation.
