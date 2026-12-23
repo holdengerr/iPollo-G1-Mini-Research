@@ -221,3 +221,21 @@ In a hosted run with the direct G22 foreground and native receiver, 128 blocked 
 The MCU stores up to 256 callbacks in a row. It distinguishes runs starting on the first or second poll. A change in turn pattern, job, depth, rescue count or intervening event ends a run. Earlier entries keep their original interpretation. These internal forms expand into ordinary events before transmission. The existing wire run encodes a different cadence and must not carry them.
 
 This improves local retention only. Two events per 256-turn grant require roughly 65536 turns to drain 512 events even before competing traffic. An extended stall can still exceed the 106496-turn event lifetime or overflow the log. Censor gaps as before. Foreground turns are not milliseconds and repeated READY samples cannot count unique proofs. No production clock, physical execution or accepted-work gain is established.
+
+## Can a late start explain the Timer0 count?
+
+Two saved readings contained 7,026,776 and 7,153,225 services at Linux uptimes in [7054.82, 7054.83] and [7181.42, 7181.43] seconds. A separate constraint comes from the supervisor birth field of 2393 clock ticks in both receipts. Assuming 100 user ticks/s and truncation, the supervisor started before uptime 23.94 seconds.
+
+The matching init script normally loads the MCU before starting the supervisor. Original startup zeroes Timer0 before publishing the application checksums. The following bounds require a fresh successful load with fresh checksum publication, counter zero after Linux boot and before supervisor launch, coherent reads and no later reset or wrap. The loader's four-second wait follows release. Release and counter initialization are separate events. A standalone status exit alone cannot establish fresh checksums.
+
+| Interval | Mean Timer0 services per Linux second |
+|---|---:|
+| Counter zero to first observation | 996.0234 to 999.4163 |
+| Counter zero to second observation | 996.0725 to 999.4056 |
+| First to second observation | 998.7284 to 998.8862 |
+
+The first and last rows cover adjacent intervals. The last row does not depend on boot timing. Dividing the first count by the shortest possible elapsed time, 7054.82 minus 23.94 seconds, gives the first upper bound without assuming a constant rate. Even allowing one service of phase, a perfect 1 ms counter would require initialization after uptime 28.043 seconds at the first reading and after 28.194 seconds at the second. That conflicts with the conditional boot bound. The measured shortfall against 1000/s is not a count of missed interrupts.
+
+Under a separate constant-spacing model with fractional phase at both observations, a conservative outer interval for counter zero is 19.040 to 20.275 seconds after Linux boot. This extrapolation cannot independently establish the start. Neither the stock readings nor earlier hybrid Timer3 markers establish a worst-case latency for custom firmware.
+
+For the next protected timing experiment, collect simultaneous Timer0 and Timer1 service totals across multiple Timer3 restarts, bracketed by Linux monotonic time. With a common periodic input and exact service ratios the prediction is 500 and 5000 per Timer3 period. At a hypothetical 500 ms restart and the measured short-interval average, Timer0 predicts 499.404. Timer1 would give 5000 if unaffected or about 4941 if it paid the same fixed extra time per service. These are comparisons between models. Interrupt handlers differ. Track restart phase and missed or pending interrupts separately before selecting a timebase.
