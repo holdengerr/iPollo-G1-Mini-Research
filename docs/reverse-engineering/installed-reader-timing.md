@@ -454,3 +454,18 @@ For each interval with an interrupt increase, take the earlier poll's start thro
 At 250 ms the paced-only explanation falls short by 115 sends. The first whole-ms radius admitting 734 is 364 ms. Neither radius is a measured UART latency. The spacing assumes timely Timer1 service near 10 kHz and excludes fresh arms. A missing interrupt association, faster sends, missed status frames, stalled countdown or different Timer0 service can change the conclusion. No loss count follows.
 
 For a protected follow-up distinguish fresh arms from countdown-driven sends, and count periodic reloads and time held at one alongside received bytes. A pair of stock Timer1 countdown reads cannot establish interrupt service totals.
+
+## Timer3 across V7 waits for new work
+
+Two historical marker gaps separate timer service from proof polling. V7 increments its Timer3 service count even in IDLE. It publishes a timer marker only while running or awaiting acknowledgment. Its proof poll requires RUNNING. A quiet marker during IDLE therefore cannot be interpreted as a stopped timer.
+
+| V7 capture | Generations | Counter | Outer seconds | Enclosed waits | Conservative wait seconds | Remaining seconds |
+|---|---|---|---:|---:|---:|---:|
+| Initial | 6 to 18 | 293 to 840 | 273.793634 | 9 | 200.949999 | 72.843634 |
+| Later | 11 to 16 | 519 to 720 | 100.601611 | 4 | 73.609999 | 26.991611 |
+
+Use adjacent valid timer markers. Bound the window from the beginning of the first read through the return of the second. Within that window count only the intervals from a validated next ARM observation to a later host registration of the job actually dispatched. Subtract 10 ms plus 1 ns per interval for host timestamp quantization. Assume comparable advancing Linux clocks without suspend or a time step, coherent cumulative counts and ordered host records. The observed outer rates are about two services per second.
+
+If all N increments happened outside k waits, even granting one immediate edge in each remaining segment, the minimum interservice spacing within segments could be at most remaining time divided by N − (k + 1). This yields 135.65 ms and 137.72 ms upper bounds. A 500 ms periodic model frozen through these waits cannot reproduce either capture. Even with only 250 ms minimum spacing, at least 246 and 89 increments respectively would fall inside waits. The spacing assumptions are sensitivity tests. The captures cannot exclude bursts or determine individual edge times.
+
+For a protected timing experiment retain a cumulative service count across acknowledged idle and active work. Use separate phase observations for proof polling. Suppression of timer markers during idle obscures service timing. Neither marker continuity nor a timer count demonstrates ASIC activity, independent clock accuracy or autonomous shutdown.
