@@ -8,10 +8,10 @@ The Mini G-2.54 initializer at loaded PC `0x1d454` writes four values in the blo
 
 | Channel | Offset and programmed value | Observable work per serviced interrupt |
 |---|---|---|
-| 0 | `0x30` Ã‚Â· 200,000 | Increment RAM word `0x3de4` and update receive, status and watchdog countdowns |
-| 1 | `0x38` Ã‚Â· 20,000 | Advance result retry handling |
-| 2 | `0x40` Ã‚Â· 4,000,000 | Update relay and governor countdowns |
-| 3 | `0x48` Ã‚Â· 100,000,000 | Set RAM notice byte `0x3de8` for foreground service |
+| 0 | `0x30` Ãƒâ€šÃ‚Â· 200,000 | Increment RAM word `0x3de4` and update receive, status and watchdog countdowns |
+| 1 | `0x38` Ãƒâ€šÃ‚Â· 20,000 | Advance result retry handling |
+| 2 | `0x40` Ãƒâ€šÃ‚Â· 4,000,000 | Update relay and governor countdowns |
+| 3 | `0x48` Ãƒâ€šÃ‚Â· 100,000,000 | Set RAM notice byte `0x3de8` for foreground service |
 
 The stock delay routine at `0x1d7b4` waits on the RAM word. Interrupt latency and merged pending events can affect that count. The reconstruction establishes no readable live counter at the intervening offsets `0x34`, `0x3c`, `0x44` or `0x4c`. Spacing alone cannot identify those registers or establish that reads are harmless.
 
@@ -26,8 +26,8 @@ These are software limits in the candidate. They have no demonstrated status as 
 | Linux monotonic interval | Candidate rule and purpose |
 |---|---|
 | Trial and work | At most 60 s or 20 launches. Assignment lifetime 30 s, refresh 12 s. Stop issuing work up to 1,800 ms before the frozen cutoff. A normal STOP reply must leave **more than 300 ms**. |
-| Startup | Two pre-work core readings within 10 s. Finish the A4 write within 50 ms of a fresh fan publication. Require the launch-ready marker 400Ã¢â‚¬â€œ800 ms from that publication and within 3 s of the second rail reply. This aligns observations with the fan scan. |
-| Core monitoring | Wait at least 250 ms after issue before fetching. Each pre-work and active acquisition must finish in under 270 ms. Seek the next regular issue 5Ã¢â‚¬â€œ6 s after the preceding reply. The post-arm acquisition has a 2 s budget. The worker waits more than 20 ms after observing arm before preparation. The parent requires issue within 500 ms of its arm observation. |
+| Startup | Two pre-work core readings within 10 s. Finish the A4 write within 50 ms of a fresh fan publication. Require the launch-ready marker 400ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“800 ms from that publication and within 3 s of the second rail reply. This aligns observations with the fan scan. |
+| Core monitoring | Wait at least 250 ms after issue before fetching. Each pre-work and active acquisition must finish in under 270 ms. Seek the next regular issue 5ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“6 s after the preceding reply. The post-arm acquisition has a 2 s budget. The worker waits more than 20 ms after observing arm before preparation. The parent requires issue within 500 ms of its arm observation. |
 | Guardian and sensors | Maximum parent renewal interval 20 ms, often shortened by a 10 ms request deadline. Temperature publication polls become eligible 80 ms after completion, with at least 7 ms available and a 10 ms cap. Require a thermal acquisition floor younger than 1 s. All four fans must reach 4,000 RPM and their readings must be younger than 10 s during active supervision. |
 | Serial and pool | Query opportunities every 400 ms after work starts. Matched request to host check at most 20 ms including 1 ms for timestamp truncation. Outstanding or last matched request expires at 1 s. ACK allowance 300 ms, pool reply allowance 800 ms. |
 | Stop | Normal trip acknowledgement must return in under 10 ms. The guardian checks a 1 s wait for the next message after trip. The separate confirmation call has a 6 s deadline from its invocation. Measure total trip-to-confirmation time separately. An independent six-second physical stop test must include the intervening work. A successful request or returned clock-control write alone cannot establish loss of ASIC load. |
@@ -42,12 +42,18 @@ For unsolicited reports the worker subtracts an **assumed 20 ms delivery bound**
 | Host loss after RUN | The first RUN starts a 1,000 ms lease. Only a complete in-order request for the same session can renew it before expiry. At 400 ms spacing this accommodates one missed opportunity with nominal margin of 200 ms. Use the smaller elapsed reading to set expiry and stop on the first clock to reach it. |
 | First rail after arm | Both elapsed readings must stay below 500 ms from the first local clock pair through completed service. The host timestamps its observation of the arm marker and its own issue. Neither timestamp establishes the local origin or completion. |
 | Active temperature | Trigger another conversion when either clock reaches 500 ms since the previous start, sooner on a fresh query or after 65,535 calls. Before RUN or rescue, reject a sample aged 500 ms or more on either clock. |
-| Staging and reset | Recheck across the operation and before RUN. The independent witness may advance at most 50 ms. The local elapsed word may advance at most 54 ms because the signed disagreement at each endpoint can be Ã‚Â±2 ms. Compare the clocks to the same session origin on every check. |
+| Staging and reset | Recheck across the operation and before RUN. The independent witness may advance at most 50 ms. The local elapsed word may advance at most 54 ms because the signed disagreement at each endpoint can be Ãƒâ€šÃ‚Â±2 ms. Compare the clocks to the same session origin on every check. |
 | Terminal observation | Only selected host-loss or limit stops permit up to 60 parked readings at least 100 ms apart, ending before 6 s. This supplies diagnostic temperatures only. |
 
 Partial receive and pending thermal export have 1,024-turn limits. Result retry uses 32,768 turns. Host and rail gaps use 2,097,152 turns, subject to startup accounting. The progress watchdog samples after 131,072 low READY observations and allows three rescues on repeated runs of six equal comparisons. None measures idle time. These counts bound iterations that return. A stalled transaction can consume time without advancing any of them.
 
 The 500 ms cadence targets two acquisition opportunities per second. The 50 ms check limits an observed foreground step to a tenth of that cadence. The 2 ms allowance caps cumulative disagreement, including quantization. These are design margins. Existing traces do not establish a hardware requirement for those exact numbers. The 500 ms first rail budget includes service, so issuing at the host limit cannot guarantee local completion. Keep both limits while measuring actual margin.
+
+## Bounding the first report without another UART message
+
+In the direct application the two initial rail requests precede A4. The third request releases the waiting foreground after arm. The preliminary safety conversions have no UART sequence. The first sequenced conversion starts on turn zero after the third request has been serviced. With a fresh session, exclusive mailbox ownership and this exact firmware, the guardian's monotonic timestamp immediately **before** issuing that request is a lower bound. The worker timestamp after the command returns is too late to serve as the lower bound.
+
+The next host evidence check that sees a selected temperature follows validation of at least the first frame. For a check timestamp rounded down to milliseconds and an issue timestamp in nanoseconds, the conservative interval in nanoseconds is `(check_ms + 1) * 1000000 - issue_ns`. Selection of a later frame widens it. An interval at most 20 ms would cover this first software acquisition through validation. A larger interval is inconclusive. This calculation cannot date the physical ADC aperture, establish later unsolicited delivery or replace an autonomous trip. No direct physical interval is available yet.
 
 ## Most useful qualification
 
