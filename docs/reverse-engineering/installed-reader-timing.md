@@ -23,3 +23,11 @@ The difference of 126,449 divided by 126.60 seconds gives **998.81 serviced inte
 The nearby reader snapshots span 130 reader seconds, with 16 status frames, nine decoded results, six resynchronizations and three duplicate decisions. Six difficulty-one submissions were accepted with no new rejects or stale suppressions. Corresponding meter endpoints gave 3.692 Wh over 129.45 seconds and 3.572 Wh over 126.60 seconds. Kernel serial byte and overrun counts were unavailable.
 
 The measured service rate is too high for slow average Timer0 service alone to explain this sparse status stream. The reader and counter windows differ, so subtracting their totals cannot establish missing frames. Paired countdown and Timer0 readings inside a single status period could test for extra countdown extensions.
+
+## Consequences for an MCU clock
+
+Using one serviced Timer0 interrupt as exactly one millisecond would give 126.449 seconds over the observed 126.59–126.61 Linux seconds. The resulting 141–161 ms discrepancy exceeds the custom firmware design’s 2 ms cumulative agreement tolerance even after accounting for uptime bins. This rules out that direct conversion for this trace. It does not establish a correction factor for another image or a maximum delay between interrupts.
+
+The original handler increments Timer0 before handling a simultaneously pending Timer3 notice. Foreground code later writes the timer control from 0 to 3. The programmed loads are 200,000 and 100,000,000. Assuming a common clock and exact load periods, their ratio is 500. It is unknown whether restarting control discards fractional Timer0 progress.
+
+Two conditional models fit the observed rate. If each Timer3 restart spans exactly 500 services, its implied mean spacing is about 500.60 ms. If restarts occur exactly every 500 ms, the implied mean is about 499.40 services per restart. To distinguish the models, count actual restarts and Timer0 services over the same interval and compare the service count with 500 times the restart count. A change in their ratio still needs an independent time reference and observations of restart latency to identify the cause. Extending a Timer0-only measurement cannot resolve that ambiguity.
