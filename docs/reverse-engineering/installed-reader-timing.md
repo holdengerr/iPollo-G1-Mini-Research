@@ -80,3 +80,41 @@ In a separate passive follow-up about three minutes later, the four channels rep
 A later passive preflight stopped before the planned 65-second tachometer sample. At the check, reader statistics were seven seconds old and the UART temperature was 11 seconds old at 57.52 °C. The last recorded control decision was 60 seconds old, exceeding the 29-second check. The four reported fan speeds ranged from 2525 to 2625 RPM. No fan request was made. No timing margin can be computed from this attempt.
 
 At publication the decision was already 53 seconds old. The UART status was 49 seconds newer than the decision. In the installed 907462c reader, a decoded status can overwrite the displayed control temperature. The decision timestamp can advance without a new PWM request. A missing decision timestamp update does not establish that the process stopped or that a fan stalled. Compare separate decision and helper counters with fresh tachometer publications when testing a new reader.
+
+## Control decisions during a status gap
+
+A separate two-minute passive observation on December 23 collected 16 snapshots eight seconds apart with unchanged automatic control. The UART status counter stayed at 1447 for three polls, then reached 1448. The two status timestamps were **27 whole target seconds apart**. Statistics advanced during the gap, and a recorded control decision fell 18 seconds after the earlier status, nine seconds before the next. Successive distinct decision timestamps were 20 seconds apart throughout this series. The previous 60-second decision age did not recur.
+
+The 16 polls reported 57.02–57.79 °C and 2550–2850 displayed RPM. Separate endpoint statistics counted four more accepts, one duplicate, six resynchronizations and no new rejections in 127 reader seconds. The observer spent 47.70 elapsed seconds decoding the 16 statistics files. That is not a CPU utilization measurement. Observer interference remains possible. Timestamping events in the producer would avoid relying on frequent full-file decoding. This run cannot locate the cause of the UART status gap or establish a performance gain.
+
+## Where to measure delivery next
+
+Across 18 installed-reader snapshots taken from 6,405 through 10,236 reader seconds, subtract adjacent cumulative counts within the same process. These are 17 disjoint intervals of 26–482 seconds. This series includes failed health preflights and the fan response test. It overlaps other observations on this page and should not be added to them.
+
+| Counter change over 3,831 seconds | Count |
+|---|---:|
+| Decoded result frames and good reply counter increments | 175 each |
+| Host duplicate classifications | 32 |
+| Positive pool replies at reported difficulty one | 143 |
+| Rejections and stale suppressions | 0 each |
+| Resynchronizations | 290 |
+| Bad replies attributed to result resynchronization | 289 |
+| Silent tail drops | 1 |
+| Other bad replies | 32 |
+
+Changing just the final six blank lines of the 907462c reader to CRLF reproduces the installed SHA-256. The reader increments reply counters after write and flush calls without checking their results. These counts do not prove wire delivery or MCU retirement.
+
+In **each interval** the decoded frame count less duplicate classifications equaled the positive reply count. Other bad replies also matched the number of duplicate classifications. Counter differences cannot match individual events across endpoints or verify the duplicate classification. They give no evidence of a growing backlog after decoding. They say nothing about valid proofs lost before decoding. Keep deduplication intact. Prioritize the first transmission, wire receipt and parser boundary in the next direct trial.
+
+The observed rate was 2.2396 difficulty units/minute (stationary Poisson 95% interval 1.8876–2.6382). No difficulty change or reconnect was counted. This is an unmatched observation with no independent proof ledger or paired energy measurement.
+
+## Can a fixed service conversion transfer from stock to V7?
+
+The V7 rescue and late-proof records contain 263 and 121 valid marker reads. Bracket a one-step transition between the earlier read's start and the later read's return for adjacent same-generation samples 220–280 ms apart. For each pair of transitions in a run, divide the shortest and longest permitted separation by the increase in count. Intersect these ranges. A second calculation fitting an independent phase per run to every valid read gave the same bounds.
+
+| V7 record | Single-step brackets | Compatible constant spacing in ms |
+|---|---:|---:|
+| Rescue | 124 | 499.908838–500.026915 |
+| Late proof | 50 | 499.986553–500.084681 |
+
+The common interval includes exactly 500 ms. It assumes constant spacing, continuous count identity and publications tracking service. It does not bound individual jitter. At exactly 500 stock Timer0 services per restart, the earlier stock measurement implies 500.557537–500.636620 ms, outside the common interval. Avoid transferring that fixed conversion to V7. A protected direct run needs simultaneous Timer0 service and Timer3 restart counts bracketed by independent elapsed time to distinguish the two effects.
