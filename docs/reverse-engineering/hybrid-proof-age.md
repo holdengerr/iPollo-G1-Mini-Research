@@ -56,6 +56,34 @@ In the direct source a valid ACK retires the matching result slot. The active jo
 
 The paired V8 waits span 17.84% of the hour. The program could already have a proof awaiting delivery during a wait. The next measurement should count extractions that follow an observed retirement on the same generation, keeping rescues separate. A new launch after every proof would consume the trial budget and interrupt any work still running.
 
+## Higher heights during active work
+
+Three host logs account for 4,800.11 s. Split each generation at its positive work response, the first later job record and the first higher height. End residence at ACK enqueue, the next dispatch or run end, whichever comes first. Count each second once.
+
+| Hybrid run | Before first dispatch | Dispatch to positive response | Latest logged job | Same height after change | Higher height seen | ACK to next dispatch or end |
+|---|---:|---:|---:|---:|---:|---:|
+| V7 initial | 0.63 | 3.40 | 298.24 | 13.29 | 57.27 | 227.17 |
+| V7 later | 0.63 | 3.36 | 317.47 | 17.56 | 57.64 | 203.36 |
+| V8 hour | 0.73 | 18.75 | 2,446.33 | 66.35 | 410.07 | 657.86 |
+
+In **57 intervals** the host recorded a higher height before the old residence ended. Of the 524.98 s after these changes, 519.81 s fell within the first 20 s from dispatch. The hybrid host enforced its minimum dwell even across height changes. Of those intervals, 47 ended at replacement dispatch and ten at ACK enqueue for a current result without pool credit. In V8 alone the corresponding counts were 38 and nine. For the 47 V8 cases the median time from first higher record to next dispatch was 8.84 s. That measure crosses the ACK boundary and overlaps the table.
+
+The direct scheduler can replace on the next eligible turn after the outstanding start has been observed. There is no 20 s dwell to remove there. Measure time from first higher registration to replacement issue and to first observed STARTED. Keep a height advance with no replacement separate, including whether it occurred during drain. This distinguishes late issue from a late observation. Neither observation identifies the exact physical switch time.
+
+## How often could the trial run out of eligible work?
+
+The direct trial gives a new assignment 30 s and reserves the last 1.8 s for draining. A same-assignment seed refresh keeps the original expiry. At the first progress check with at most 1.8 s left, the host freezes further issues. The outer window and combined RUN limit can end a trial sooner.
+
+| Hybrid run | Completed gaps between host `pool_job` records | Median s | At least 28.2 s | First 28.2 s boundary after initial record |
+|---|---:|---:|---:|---:|
+| V7 initial | 26 | 29.45 | 16 | 59.02 s |
+| V7 later | 25 | 29.51 | 15 | 55.59 s |
+| V8 hour | 161 | 29.36 | 96 | 35.36 s |
+
+All 127 long gaps began with a job the hybrid dispatched. Exclude the final incomplete gaps. The hybrid records template responses and pushed work through a buffered relay on its host uptime clock. These are historical host observations. They cannot establish pool wire silence, direct admission times or how many direct trials would drain. With a 60 s outer limit the first V7 crossing would already follow the 58.2 s outer drain threshold, even with instantaneous setup.
+
+Of the 657.86 s from ACK enqueue to next dispatch or end in V8, 590.81 s preceded both the first job record after the active dispatch and 28.2 s from the notification selected for that dispatch. A new record before ACK gives zero. Use the assignment active at ACK even when the proof matched earlier work. This screen ignores any earlier revocation or stop. It measures neither recoverable compute time nor proof loss. Check the direct drain reason and actual replacement timings before changing refresh policy. Do not renew expiry on a repeated header or assume a template request forces fresh work.
+
 ## Proposed comparison
 
 Compare 12 s and 24 s by changing only same-work refresh at the existing baseline. Keep current-job revocation, new notifications, proof matching, retry cadence, recovery, protection and the 60 s / 20 RUN limits identical. Alternate the two settings in matched blocks. Report actual intervals that reached a refresh opportunity, including which ones were cut short by replacement, rescue limit or stop. A short window without a refresh opportunity cannot distinguish these policies.
