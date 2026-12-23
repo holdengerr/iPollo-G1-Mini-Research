@@ -22,3 +22,19 @@ The original G22 routine at `0x234c4` packs the last four decimal digits of its 
 Three retained June and August support snapshots held twelve sampled status frames each. All 36 had valid CRCs, chip zero and decimal nibbles. Their 30 distinct packed words ranged from `1567` to `1727` in hex. These are bounded diagnostic samples, not a continuous trace. For example, `ff5503001572398f` carries digits 1572. The legacy reader interprets the word as binary 5490 and displays 54.90 °C. All 36 displayed sample values matched binary division by 100. This agreement identifies the display calculation, not a calibration.
 
 To check a saved eight-byte frame, require header `ff55`, compute CRC-CCITT with initial zero over bytes 2 through 5 (zero-based), and compare with the final big-endian pair. Separate the chip-zero A4 A4 control reply first. Check each remaining payload nibble against 9 before treating the word as packed decimal. The legacy scaling heuristic alone accepts every unsigned 16-bit input. In a two-position software example, zero at the second position can refresh the timestamp while the first position still supplies the displayed maximum. None of the 36 samples showed this failure. Keep the raw word, index, decode time and displayed value separate. Neither the units of the packed digits nor an independent physical temperature follow from this check.
+
+## What the five C08 restarts actually recovered
+
+These historical runs used forced original MCU loading and A4 initialization. Times below are seconds from the target uptime immediately before stop on each boot. Positive means the first sample with a nonzero accepted counter. Rise requires a later value above the first sample. Sampling gives upper endpoints for observed events. The service command returning successfully does not date the first valid status or share.
+
+| Trial | Stop returned | Launch began | Service returned | First sample | Positive | Rise |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| a01 | 2.01 | 7.60 | 15.78 | 57.92 | 90.51 | 90.51 |
+| a02 | 2.02 | 9.65 | 17.90 | 61.13 | 61.13 | 141.58 |
+| a03 | 2.02 | 8.70 | 16.85 | 59.99 | 59.99 | 91.81 |
+| a04 | 2.01 | 9.95 | 18.13 | 61.43 | 61.43 | 77.92 |
+| a05 | 2.02 | 7.65 | 15.80 | 57.88 | 57.88 | 89.76 |
+
+With zero reported UART owners before launch, the four fan readings at full-speed checks spanned 4,450–4,600 RPM. The first a04 sample had a minimum of 3,300 RPM. These discrete readings cannot establish continuous high cooling, a fan failure or a reduction in ASIC load.
+
+Even the stop command alone exceeded the 500 ms warning used in the host fixture in every trial. The recorded full restart procedure cannot justify that recovery budget. A warm reader transfer needs its own measured time to resume fresh supervision, including failure handling. None of these trials measured warm transfer or isolated buffering.
