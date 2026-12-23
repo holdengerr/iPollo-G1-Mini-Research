@@ -1,6 +1,6 @@
 # Separating proof age from the latest work dispatch
 
-The [V7 runs](sustained-custom-rescue-results.md) and [V8 hour](one-hour-asic-work-result.md) give a reason to compare **12 and 24 seconds between same-work seed refreshes** after commissioning. Keep prompt replacement on new work and the existing eligibility rules. These historical runs used a different scheduler and cannot estimate the effect of making that change.
+The [V7 runs](sustained-custom-rescue-results.md) and [V8 hour](one-hour-asic-work-result.md) give a reason to compare **12 and 16 seconds between same-work seed refreshes** after commissioning. Keep prompt replacement on new work and the existing eligibility rules. These historical runs used a different scheduler and cannot estimate the effect of making that change.
 
 ## Proofs that arrived just after a new dispatch
 
@@ -28,7 +28,7 @@ The V7 results disagree in direction. In the later V7 window three of six screen
 
 ## Sensitivity to the time interval
 
-The interval most relevant to postponing refresh was 12 to under 24 seconds. V8 yielded 15 current matches and 14 positive replies over 819.48 seconds there. The remaining two later matches came in 169.93 seconds of exposure. Moving the refresh would also change the subsequent work timeline. None of these counts estimates how many credits refresh would save or cost.
+The original candidate interval was 12 to under 24 seconds. V8 yielded 15 current matches and 14 positive replies over 819.48 seconds there. The remaining two later matches came in 169.93 seconds of exposure. Moving the refresh would also change the subsequent work timeline. None of these counts estimates how many credits refresh would save or cost.
 
 Group whole generations by dispatch time in twelve consecutive five-minute cohorts. Draw twelve cohorts with replacement, using the same draw for both age groups. For each group divide total current matches by summed exposure. Divide the 12 to under 24 second rate by the early rate. In 50,000 draws using Python Random(71).choices, the middle 95% ranged from 0.77 to 3.47. Six ten-minute cohorts instead gave 1.12 to 3.21. This instability and the selection of surviving work prevent interpreting either range as a confidence interval for a policy effect.
 
@@ -84,8 +84,18 @@ All 127 long gaps began with a job the hybrid dispatched. Exclude the final inco
 
 Of the 657.86 s from ACK enqueue to next dispatch or end in V8, 590.81 s preceded both the first job record after the active dispatch and 28.2 s from the notification selected for that dispatch. A new record before ACK gives zero. Use the assignment active at ACK even when the proof matched earlier work. This screen ignores any earlier revocation or stop. It measures neither recoverable compute time nor proof loss. Check the direct drain reason and actual replacement timings before changing refresh policy. Do not renew expiry on a repeated header or assume a template request forces fresh work.
 
+## Which refresh intervals can the receiver support?
+
+**Drop 24 s from the trial.** The direct host expires at 20,000 ms since receiver initialization or the last valid eight-byte launch status. A fresh launch produces that status before STARTED. The supervisor also limits an outstanding start to 3 s. A tagged temperature, trace, proof, repeated confirmation or internal watchdog restart cannot renew the status timer. A new pool job could cause an earlier launch, but it would no longer be an unchanged-job comparison. The independent hybrid minimum dwell happens to have the same numerical value as this receiver limit.
+
+In a controlled ARM test of the linked host, issue was at 400 ms, status at 450 ms and confirmation at 451 ms. With a synthetic matched temperature reply every 400 ms and health updated separately, the 24 s version still waited at 20,449 ms and failed at 20,450 ms. Under the same inputs the 12 and 16 s versions issued a new seed and recorded their next status at 12,425 and 16,425 ms respectively. These are injected timestamps. No physical duration or throughput follows from this test.
+
+**Use 16 s as the second candidate.** That leaves a nominal 4 s for scheduling and the next status if the prior status arrived promptly. Measure the actual gaps. The independent MCU host lease is in foreground turns and might expire earlier. Its physical margin remains unknown. Never extend either deadline to finish an experiment.
+
+The V8 hour gives 334.69 screened seconds at 12 to under 16 s, with seven current matches and six credits. Another 484.79 s at 16 to under 24 s yielded eight matches and eight credits. Across all windows, 112 generations had positive screened exposure after 12 s and 90 after 16 s. The narrower comparison can test delaying the first refresh by four seconds. It cannot test the full 16 to 24 s band. Under a 28.2 s limit, 12 s may permit two refreshes while 16 s permits at most one.
+
 ## Proposed comparison
 
-Compare 12 s and 24 s by changing only same-work refresh at the existing baseline. Keep current-job revocation, new notifications, proof matching, retry cadence, recovery, protection and the 60 s / 20 RUN limits identical. Alternate the two settings in matched blocks. Report actual intervals that reached a refresh opportunity, including which ones were cut short by replacement, rescue limit or stop. A short window without a refresh opportunity cannot distinguish these policies.
+Compare 12 s and 16 s by changing only same-work refresh at the existing baseline. Keep current-job revocation, new notifications, proof matching, retry cadence, recovery, protection and the 60 s / 20 RUN limits identical. Alternate the two settings in matched blocks. Report actual intervals that reached a refresh opportunity, including which ones were cut short by replacement, rescue limit or stop. A short window without a refresh opportunity cannot distinguish these policies.
 
 Score accepted difficulty over full elapsed time including outages. As diagnostics record first RUN, first extraction, prior-work matches, retries, unsent clears and rescue ordinals by generation. Compare extraction per active generation-second separately from acceptance per elapsed minute. If refresh exposure moves but extractions do not, examine eligibility and delivery before attributing a rate change to ASIC work. If the rescue distribution shifts with refresh, separate watchdog resets in a later one-variable test. Do not infer idle time from a progress register.
