@@ -433,3 +433,24 @@ Both fit the recorded 10 ms bins and allow over four seconds before the supervis
 The same integer count spans durations differing by 6.148 ms within a 60 s trial. Any single conversion of that count therefore errs by at least 3.074 ms in one example. This exceeds the project's 2 ms experimental margin without assuming any clock instability. A fitted correction from this pair cannot qualify the elapsed-time provider.
 
 At the same 126.60 s calibration duration, a symmetric elapsed uncertainty of ±4.22 ms would consume the entire 2 ms allowance over 60 s even with exact tick phases and zero drift. With ±10 ms the corresponding idealized calibration needs at least 300 s. Neither suffices by itself to establish worst-case service gaps. Prioritize tighter independent timestamps and observation across restarts in the next protected measurement. No changes to runtime or protection.
+
+## Can paced retransmissions alone postpone the observed status reports?
+
+The held 180 s observation failed its final health check and remains excluded from qualification. Its 307 UART interrupt increments occupy 51 of 360 sampling intervals. The reconstructed Timer1 handler only decrements an armed reply countdown above one. A result transmission reloads 751, so returning to one by this route requires 750 decrements. A reset and fresh arm can skip that wait. Timer1 has no continuous service total on this path.
+
+Consider seconds 1 through 173 relative to the initial interrupt observation. With stable target wall time this interval lies inside the two saved statistics publications. Assume at least 171,656 Timer0 countdown decrements (998/s over 172 s), at most 26 periodic reloads, no other modifications or races and at most 5,000 ticks of net countdown increase. The reader counted 26 statuses. The reload bound assumes complete timely reception, and the Timer0 rate comes from a different window as a sensitivity choice.
+
+Even granting all 26 reloads, the remaining 171,656 − 26 × 5,000 − 5,000 = 36,656 ticks require at least **734** additions of 50 ticks each.
+
+For each interval with an interrupt increase, take the earlier poll's start through the later poll's upper time bin edge. Expand both ends by the radius below. Allow every positive interval in the entire trace, including transmit activity, and any number of sends per interrupt. Require every modeled send to lie within this union. Place sends at the earliest permitted time at least 74 ms after the previous one. Moving any placement earlier cannot reduce subsequent room.
+
+| Assumed association radius | Maximum sends spaced at least 74 ms apart |
+|---:|---:|
+| 50 ms | 429 |
+| 100 ms | 467 |
+| 250 ms | 619 |
+| 500 ms | 883 |
+
+At 250 ms the paced-only explanation falls short by 115 sends. The first whole-ms radius admitting 734 is 364 ms. Neither radius is a measured UART latency. The spacing assumes timely Timer1 service near 10 kHz and excludes fresh arms. A missing interrupt association, faster sends, missed status frames, stalled countdown or different Timer0 service can change the conclusion. No loss count follows.
+
+For a protected follow-up distinguish fresh arms from countdown-driven sends, and count periodic reloads and time held at one alongside received bytes. A pair of stock Timer1 countdown reads cannot establish interrupt service totals.
