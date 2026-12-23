@@ -49,3 +49,11 @@ A later passive observation counted 55 Linux interrupts on the mining UART in 90
 For context, the December 13 native receiver recorded 6,322 interrupts in 7,220 reader seconds. From 379 distinct archived observations, choosing the closest later observation to 90 seconds within a 10-second tolerance produced 372 overlapping windows. Their rates ranged from 0.550 to 1.396/s with a median of 0.868/s.
 
 The sparse status interval showed no unusual increase in interrupt activity relative to those observations. The boots and reader implementations differ, and the overlapping windows are descriptive. Interrupt counts mix receive and transmit activity and depend on buffering. They cannot establish how many frames arrived, how often the MCU retried or whether any eligible proof was lost. Process byte counts were unavailable. Direct reader byte accounting is the next useful comparison.
+
+## Temperature gap during the extended observation
+
+The installed Lua reader later reported a missing temperature, a zero sentinel for chip temperature and a status age of 63 seconds. Its control record was 52 seconds old and still showed 57.62 °C and 50% PWM. Four fresh tach readings were between 2525 and 2575 RPM. The observation stopped at the cooling check, before the closing meter reading. The next separate health check showed a fresh UART temperature of 58.96 °C and fresh fan control. No intervention occurred. These samples do not establish the peak temperature, exact PWM output or uninterrupted protection between checks.
+
+The extended interval includes the first 4903 seconds reported above. Across 7268 reader seconds there were 278 difficulty-one accepts, two rejects and two stale suppressions. The rate was 2.295/min. Relative to the unmatched historical beta.1 sample of 249 accepts in 7211.59 seconds, the rate ratio was 1.108 with a conditional exact 95% interval of 0.930–1.320, obtained by binomial inversion conditional on the total count under independent stationary Poisson assumptions.
+
+The available pre-observation meter readings differed by 206.151 Wh over 7267.40 seconds, approximately 102.12 W. The missing closing bracket and temperature gap exclude this interval from thermal qualification and matched efficiency comparisons. It does not demonstrate a performance improvement.
