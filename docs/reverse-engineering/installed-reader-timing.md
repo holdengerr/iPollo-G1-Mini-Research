@@ -370,3 +370,19 @@ A restricted sensitivity test assumes simultaneous phase cancellation and restar
 For the latter bound, let P=200001. Elapsed input clocks minus 126449P equal discarded phase plus the change in endpoint phase, whose magnitude is less than P. Each early reset discards at least P−499 clocks and less than P. Each remaining reset discards at most 4500 clocks. Apply the lower and upper elapsed bounds to these inequalities.
 
 A discriminating trace should identify actual phase cancellation separately from the interrupt notice and control writes. Under the stated model, a complete common period with only 499 Timer0 expirations cannot have 5000 Timer1 expirations. Such an observation with service completeness and boundaries verified would reject the model. Track pending carry, disabled dwell and interrupt delays before interpreting service counts as expirations. Equality ordering, input frequency and reset semantics remain unresolved. No change to runtime timing or protection follows.
+
+## A valid origin does not restore elapsed assignment time
+
+The V8 hour recorded 37 positive pool replies. Join the result digest to the submitted work, proof digest and response ID, then date each submission from the original logged pool notification. Seven submissions occurred at age 28.2 seconds or later, five at 29.7 seconds or later and three at 30 seconds or later. These sets overlap.
+
+| Origin and observation | Dispatch | Next notification | ACK enqueue | Submit | Positive reply |
+|---|---:|---:|---:|---:|---:|
+| 63 under 63 | 10.17 | 30.29 | 13.16 | 13.42 | 13.65 |
+| 63 under 64 | 10.17 | 30.29 | 30.59 | 30.84 | 31.02 |
+| 148 under 149 | 0.16 | 29.31 | 29.61 | 29.86 | 29.99 |
+
+All times are seconds from the original notification in the buffered host log. The second generation 63 submission was only 20.67 seconds after dispatch. Using that interval as assignment age would overstate remaining time by 10.17 seconds.
+
+The bounded direct worker sets 30 seconds from registration, enters drain with 1.8 seconds remaining when that assignment controls the deadline and reserves 300 ms for stopping. Drain stops launches and refreshes while servicing pending work. Earlier outer bounds can shorten the window. In both late-credit cases the next logged notification followed the 28.2-second threshold. Holding the logged timings fixed and applying that assignment deadline, neither later launch fits and both submissions pass the 29.7-second supervisory cutoff. The second 63 submission also exceeds the original 30 seconds.
+
+The earlier-origin test establishes correct routing under controlled eligibility. It does not show recoverable credits on this historical timeline. Clean flags were absent from the saved events, and arrival times, dispatch timing and MCU behavior may change under the direct host. The figures are not predicted losses. Measure notification to dispatch, time to first extraction and remaining validity at submission separately. Keep original expiry and protective stop margins.
