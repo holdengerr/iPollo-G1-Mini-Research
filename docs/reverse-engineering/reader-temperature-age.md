@@ -96,3 +96,12 @@ At 20:16 UTC the miner's Lua runtime opened both `/proc/self/net/tcp` and `/proc
 ## Installed Lua row parsing, December 23
 
 At 20:18 UTC on the same miner boot, two consecutive passes read both TCP tables and checked the endpoint, state and inode field formats. Each pass saw at least one row across the two tables combined. Neither pass nor their combined interval crossed a 10 ms uptime tick. This single sample supports using the installed parser for these fields. It gives no worst-case bound. The check omitted tuple matching, task and descriptor enumeration, supervisor retirement and serial transfer. It cannot establish margin for a 50 ms handoff. No connection details were retained.
+
+## Installed restart paths, December 23
+
+At 20:33 UTC a read-only comparison on the expected miner boot matched both installed scripts byte for byte by SHA-256 against firmware revision 907462c. Neither script was invoked by the comparison.
+
+* [Boot health](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/bin/v028-g1m-boot-health.sh#L9-L31) checks once after a configurable delay. It exits on a missing PID, can mark a profile good from cached accepts and logs failures. It cannot restore a stopped reader or establish fresh cooling coverage.
+* [Admin controls](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/cgi/g1-admin#L416-L424) can queue start, stop, restart and reboot independently of the old supervisor. [Service start](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/blob/907462c/src/openwrt/init/custom-miner.init#L160-L195) clears published state and can initialize the MCU before a replacement supervisor is visible.
+
+A handoff must exclude competing service actions before initialization. The comparison cannot establish whether a request was pending, whether a monitor was running or what other scheduled actions existed. No service change or mining comparison occurred.
