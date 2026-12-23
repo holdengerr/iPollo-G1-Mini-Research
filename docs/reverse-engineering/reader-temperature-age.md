@@ -125,3 +125,9 @@ The five archived C08 cold starts used the former asynchronous rail launch. For 
 | a05 | 187.97 | 220.48 | 32.51 |
 
 The second observation cost about one publication interval in these runs. A positive cached acceptance count alone can precede the first rail row. Use the delay to budget follow-up observation separately from immediate fault response. The samples do not prove uninterrupted protection, bound future pool response time or identify register acquisition times. The archive lacks the complete decision and producer evidence required for a live recovery verdict. [PR48](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/48) changes when recovery start returns, so its elapsed times must be measured separately.
+
+## Installed statistics cache cost, December 23
+
+Two read-only measurements used the same miner boot and 10 ms uptime clock. At 20:55 UTC the file read crossed no tick boundary and a full luci.json decode took 2,940 ms. At 20:57 UTC one native jsonfilter process selected 24 required fields plus the last acceptance time when available. Starting the process, selecting typed fields and decoding the bounded result in Lua took 30 ms. Module loading was outside both timings. Both checks confirmed the accepted and successful submission counters agreed and the expected date, automatic fan profile and error-list formats were present. No raw statistics left the device.
+
+The full decode alone exceeded the proposed 800 ms watcher lease. The native selection sample was 2,910 ms shorter. These were different snapshots and different amounts of parsing, one sample per path. Neither establishes worst-case latency, the complete observer cost, an actual PWM write or a mining performance change. The installed statistics observer now has a practical alternative to a full Lua decode. A separate supervisor still needs to enforce expiry if the parser stalls. No service or firmware changes were made on the target.
