@@ -92,3 +92,7 @@ The same-boot intervals include gaps between operator actions. They establish ne
 ## Installed Lua TCP table access, December 23
 
 At 20:16 UTC the miner's Lua runtime opened both `/proc/self/net/tcp` and `/proc/self/net/tcp6` on the expected boot. Each first line began with the slot and local-address fields and included the inode label. The check read only headers at the Lua interface and retained no connection data. Both target uptime readings were 52,644.65 seconds. Equal centisecond readings do not establish a scan duration. This resolves header availability for the proposed reader handoff. Row parsing, complete descriptor visibility and transfer timing require separate evidence.
+
+## Installed Lua row parsing, December 23
+
+At 20:18 UTC on the same miner boot, two consecutive passes read both TCP tables and checked the endpoint, state and inode field formats. Each pass saw at least one row across the two tables combined. Neither pass nor their combined interval crossed a 10 ms uptime tick. This single sample supports using the installed parser for these fields. It gives no worst-case bound. The check omitted tuple matching, task and descriptor enumeration, supervisor retirement and serial transfer. It cannot establish margin for a 50 ms handoff. No connection details were retained.
