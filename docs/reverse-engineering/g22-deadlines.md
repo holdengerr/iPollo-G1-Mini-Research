@@ -65,6 +65,14 @@ An earlier stable generation than the smallest possible match establishes a lowe
 
 Report three counts separately. Upper bounds at most 20 ms establish coverage for those reports. Lower bounds above 20 ms demonstrate late software validation. The remaining reports are inconclusive. An 80 ms RAM polling interval can leave many reports inconclusive even with no missed reads. These are conditional bounds and have no role in granting permission to run.
 
+## Direct host checks in the revised ARM build
+
+The earlier worker could replace a RAM reading with a serial word and a timestamp inferred by subtracting 20 ms from arrival. That calculation depends on the very delivery guarantee under study. The revised worker keeps the RAM word and its acquisition floor together through startup and active operation. A changed value on an unchanged floor, a regression, or a gap reaching 1,000 ms stops the attempt. The parent rejects cold words outside the firmware's clear range and an active reading with fewer than three commands. Before the post-arm reply the worker requires both a newer RAM floor and the first serial report. Pool release additionally requires a stable active reading and three completed rail samples.
+
+For the first report the host brackets the entire request through the validated callback. A reservation before the command is conservative. A missing first report also expires on a check at 20 ms. Later reports still have independent alarm, order and silence checks. The serial continuity budget cannot refresh the RAM timestamp. Fresh tagged replies keep their own request-based deadline. Before an active rail transaction the worker requires each of RAM, serial continuity and tagged evidence to be younger than 400 ms.
+
+In a Cortex-A7 emulator, the production parser accepted a valid 24-byte first report with 19 ms between the supplied integer timestamps and stopped at 20 ms. On acceptance the supervisor retained the separate RAM value and timestamp. The per-frame record now uses the immediate post-parse check. The startup summary uses the next evidence check, which can give a wider bound. These are software boundary tests with controlled timestamps. Physical latency, guardian response through a stall and pool performance remain unmeasured for this build.
+
 ## Most useful qualification
 
 First establish a documented, non-destructive elapsed counter that remains readable with interrupts disabled. Identify its input, width, rollover, reset conditions and behavior across the Timer3 restart. The current reader contract calls for a 32-bit elapsed millisecond word, a 64-bit independent monotonic witness and a stable reference identity at each check. A second channel of the same timer block would still need evidence of independence.
