@@ -74,3 +74,9 @@ Values are reported RPM. In 181 polls at nominal 100 ms spacing over 18 seconds,
 The original Lua controller still reported its own 50% request in the post-check. Its cached field cannot confirm the physical fan state. Temperature went from 57.66 to 56.67 °C. The short interval does not establish steady-state cooling performance. No sensor failure was induced, no lower setting was commanded and no candidate firmware was installed. This test does not verify automatic intervention or protection through host loss.
 
 In a separate passive follow-up about three minutes later, the four channels reported 2600, 2650, 2600 and 2550 RPM, with fresh temperature at 56.84 °C. The return to speeds close to the earlier readings is consistent with automatic control. We did not observe the exact transition or which write caused it.
+
+## Fresh temperature with an older control decision
+
+A later passive preflight stopped before the planned 65-second tachometer sample. At the check, reader statistics were seven seconds old and the UART temperature was 11 seconds old at 57.52 °C. The last recorded control decision was 60 seconds old, exceeding the 29-second check. The four reported fan speeds ranged from 2525 to 2625 RPM. No fan request was made. No timing margin can be computed from this attempt.
+
+At publication the decision was already 53 seconds old. The UART status was 49 seconds newer than the decision. In the installed 907462c reader, a decoded status can overwrite the displayed control temperature. The decision timestamp can advance without a new PWM request. A missing decision timestamp update does not establish that the process stopped or that a fan stalled. Compare separate decision and helper counters with fresh tachometer publications when testing a new reader.
