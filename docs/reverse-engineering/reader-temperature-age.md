@@ -162,3 +162,13 @@ Between first and last samples of the same temporary inode, the reader accumulat
 On the same boot as AR, a passive check matched the active supervisor, reader and PID-file rail process executable identities against /bin/sh, /usr/bin/lua and /usr/bin/g1-railmon. The shell and /usr/bin/nc both matched the extracted BusyBox digest. The Lua file matched the extracted interpreter. The tach and rail file hashes matched earlier recovery pins. The process start tick of the newly launched observer converted at 100 ticks/s lay 30 ms below its upper uptime reading, consistent with that conversion on this boot.
 
 An executable digest alone cannot distinguish the supervisor from the pool helper. Bind the first reader to its supervisor and the reader's Stratum FIFO to the pool socket and endpoint. AS did not inspect UART holders, identify the active pool or tach processes, or qualify a service change. Rail startup still requires a fresh publication after the new daemon starts. A previous cache can survive the delay.
+
+## Can the recovery launcher verify an inherited lock? (December 23)
+
+The operator used disposable anonymous pipes only. No mining lock, service or serial port was opened. All observations matched the previous boot. The same ARM BusyBox and Lua code under QEMU on WSL showed a complete advisory write lock after a short-lived acquiring command exited.
+
+On the G1 Mini the strict parser failed (AT). A diagnostic isolated the problem to the number of fields in the lock record (AU). A paired observation (AV) found no lock line before acquisition and only whitespace after the lock prefix afterward. The lock command succeeded. The empty line cannot establish lock mode or ownership, and a parser error does not show that exclusion was lost.
+
+With the acquiring BusyBox process alive while Lua checked the inherited description (AW), the same strict field parser returned both success flags. The script checked that the inherited descriptor and original pipe referred to the same pipe. The invocation and descriptor also changed, so this is evidence for the live-owner design, not a causal isolation of process lifetime. AW checked a numeric owner field without recording its value. The revised launcher additionally requires a positive owner number.
+
+Keep the original acquiring process alive, verify an exclusive whole-file record and matching lock-file identity, and fail on missing evidence. Reacquisition could hide an ownership gap. These pipe tests do not establish continuous exclusion on the actual service lock or readiness to restart mining.
