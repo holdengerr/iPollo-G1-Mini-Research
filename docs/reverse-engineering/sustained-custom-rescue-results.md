@@ -24,3 +24,19 @@ The later host-policy test kept the same v7 MCU image and 20-second dwell. It ca
 In this later run, rescued state was observed on eight generations. On generations 7, 11 and 22, that state preceded the ACK of an exact-work proof from the same generation by 0.224, 2.710 and 3.096 seconds; the pool accepted all three. This establishes the observed order within those jobs, not that the rescue was necessary to produce the proofs. Pool responses remain host-captured protocol evidence rather than a separately signed pool ledger. No wall-power/current measurement is available, so energy efficiency and operational profit remain unknown.
 
 A separate source-owned boot qualification is still required before calling the mining stack fully independent of the factory startup path.
+
+## Returned nonce changes across three physical runs
+
+The two V7 runs and V8 hour contain 84 different nonce and proof payloads. For each independently matched origin, compare bytes 242 through 249 of its 260-byte work frame with bytes 4 through 11 of the 186-byte result (zero-based, big endian). The comparison excludes telemetry, framing and CRC. All 20 earlier-origin results differ from every other observed payload. Simple retransmission of a previously recorded payload cannot explain them. The records do not date proof production.
+
+| Returned upper 16 bits minus seed upper 16 bits | V7 initial | V7 later | V8 hour | Total | Pool accepts | Earliest ACK enqueue after origin acceptance |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 13 | 6 | 37 | 56 | 34 | 0.57 s |
+| +1 | 1 | 7 | 19 | 27 | 19 | 13.76 s |
+| +2 | 0 | 0 | 1 | 1 | 1 | 27.50 s |
+
+In all 84 cases the lower 48 bits were 0 to 800 above the seed's lower 48 bits rounded down to a multiple of 16, in steps divisible by 16. All matched seeds were more than 36 trillion increments short of a low-field wrap. A small contiguous advance from the seed cannot explain the high-field changes. The +2 example was accepted under V8 generation 92 with lower offset 48.
+
+V7 and V8 write the first four seed bytes to register 0x4100002c. Recovery adds 0x10000 to its readback before RUN. If readback retains the staged value, each such addition advances the upper 16 bits by one. All three independently witnessed rescued origins with a subsequent result in these records (later V7 generations 7, 11 and 22) show +1. Missing witnesses cannot establish absence of recovery. The returned nonce comes from separate registers. This association cannot count restarts, assign proof origin or establish the effect of rescue on yield.
+
+For a protected direct trial compare this difference with the extraction rescue count on independently matched current work with a unique seed. Keep older-origin cases separate and exclude ambiguous seed assignments. Retain the existing watchdog until that comparison tests whether the association persists. The 20 credits with a changed high field are an observed subset, not incremental credits attributable to recovery.
