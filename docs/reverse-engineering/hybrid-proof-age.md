@@ -94,8 +94,29 @@ In a controlled ARM test of the linked host, issue was at 400 ms, status at 450 
 
 The V8 hour gives 334.69 screened seconds at 12 to under 16 s, with seven current matches and six credits. Another 484.79 s at 16 to under 24 s yielded eight matches and eight credits. Across all windows, 112 generations had positive screened exposure after 12 s and 90 after 16 s. The narrower comparison can test delaying the first refresh by four seconds. It cannot test the full 16 to 24 s band. Under a 28.2 s limit, 12 s may permit two refreshes while 16 s permits at most one.
 
+## Does a lost Timer3 service explain the V7 rescue pattern?
+
+The first V7 run has 263 Timer3 observations with 144 distinct counts. The later run has 121 observations with 71 distinct counts. Both advance from 2 to 1,080 over about 539 seconds. The final minute is outside this comparison. The count spans launches and records firmware service. It cannot measure foreground turns or idle time.
+
+As a sensitivity check, assume the published count is current at some instant during each read and follows a constant period P. For read interval [a,b] with count n, the origin must lie in (a - (n+1)P, b - nP]. Intersect these intervals over all reads within each run. At 500 ms both intersections are nonempty. Their widths are 21.993 ms and 1.270 ms. This includes two and four same-generation transitions into a rescued marker respectively.
+
+To test one permanent loss, add one to every count after each candidate split and repeat the intersection. At exactly 500 ms none of 382 splits fits. Allowing a different constant period for each run leaves one feasible split in the first run between counts 293 and 840. The 273.793 s gap admits a period of approximately 499.225 to 499.400 ms. Persistent markers, jitter, changing periods and compensating events fall outside this model. The data give little reason to prioritize a single permanent loss over measuring replacement and rescue timing directly.
+
 ## Proposed comparison
 
 Compare 12 s and 16 s by changing only same-work refresh at the existing baseline. Keep current-job revocation, new notifications, proof matching, retry cadence, recovery, protection and the 60 s / 20 RUN limits identical. Alternate the two settings in matched blocks. Report actual intervals that reached a refresh opportunity, including which ones were cut short by replacement, rescue limit or stop. A short window without a refresh opportunity cannot distinguish these policies.
 
 Score accepted difficulty over full elapsed time including outages. As diagnostics record first RUN, first extraction, prior-work matches, retries, unsent clears and rescue ordinals by generation. Compare extraction per active generation-second separately from acceptance per elapsed minute. If refresh exposure moves but extractions do not, examine eligibility and delivery before attributing a rate change to ASIC work. If the rescue distribution shifts with refresh, separate watchdog resets in a later one-variable test. Do not infer idle time from a progress register.
+
+### Interpreting short comparisons
+
+The short trials can establish functional behavior. Their count variation makes them weak tests of a modest improvement. For planning a separate sustained experiment, assume equal exposure, independent stationary Poisson arrivals and unit difficulty at a reference rate of 2.0717 per minute. For each total count, use the smallest candidate count whose upper binomial tail under parity is at most 0.025. Average the passing probability under the alternative over the Poisson total.
+
+| True increase | 60 min per setting | 120 min | 240 min |
+|---|---:|---:|---:|
+| 20% | 30.31% | 54.98% | 84.60% |
+| 50% | 93.66% | 99.87% | >99.99% |
+
+These are chances of detecting a gain above parity. To support a lower confidence limit above +20%, change the null candidate share from 1/2 to 1.2/2.2. If the true gain is +50%, the corresponding chance at 60 min per setting falls to 46.90%.
+
+Prespecify the elapsed blocks. Retain complete zero-credit trials and include setup, outages and recovery. Missing receipts leave the rate unresolved. Varying difficulty, correlation within blocks or selecting the best of many settings requires separate analysis. No comparison above estimates actual performance or energy efficiency.
