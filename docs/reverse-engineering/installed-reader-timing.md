@@ -137,3 +137,27 @@ The other 351 reads ranged from 99.0 to 108.2 W. The median across all reads was
 The cumulative meter advanced 5.121 Wh over approximately 180 seconds, equivalent to 102.42 W. Trapezoidal integration of indicated power gave 5.151 Wh. The difference of 0.030 Wh was smaller than the smallest observed energy step of 0.119 Wh. Both estimates come from the same meter.
 
 A single low reading, or even two different successive low indications, cannot confirm a commanded shutdown. This trace cannot establish a powered-idle band, distinguish a restart from measurement effects or show how long the compute load fell. A controlled transition needs a separate time reference and synchronized evidence of cooling. No accepted-work or efficiency inference follows.
+
+## Interrupt activity during a stale temperature report
+
+A later passive observation on December 23 completed 361 half-second samples of the Linux mining UART interrupt counter over 180 seconds. It **failed the final health check**. The temperature value of 57.53 °C was 37 seconds old at the check, exceeding the 29-second limit. Statistics were nine seconds old and the fan decision was 19 seconds old. The operator left all controls unchanged and did not retry.
+
+The cached statistics publication was 28 whole target seconds later than its last recorded status. Excluding a one-second margin at either end, the interrupt counter still advanced by 3, 3, 3, 1 and 1 in five separate intervals beginning 151.5, 156.5, 161.5, 166.5 and 171.5 seconds after sampling began. The counter advanced 307 times overall. An earlier stretch from 10 through 95 seconds had activity in one half-second bin every five seconds, with seven increments instead of one at offsets 25, 55 and 85 seconds. These are retrospective observations. The counter combines both directions and buffering effects. Its cadence cannot establish transmission of valid status frames, a stopped MCU or a reader fault.
+
+Across endpoint publications 180 reader seconds apart, the host reported 26 additional status frames, 14 decoded results, 10 duplicate classifications, four positive pool replies, six resynchronizations and no new rejected or stale submissions. No individual result was independently verified in this experiment.
+
+The health failure terminated the meter observer after 378 reads and before its closing identity check. Six runs of readings below 80 W appeared. The missing final target uptime left a 3.355-second alignment range using the last available uptime and controller request bounds. Four-second windows centered on those episodes yielded mean interrupt count bounds of 0–6.67 compared with 0–14.03 over 33 disjoint reference windows. Two of the six low windows overlapped. These are conservative timing bounds, not statistical confidence intervals. A secondary alignment using continuous target wall time suggested fewer interrupts near lows, but that separation disappeared with one second of added uncertainty. The partial record cannot establish a power association or a matched energy result.
+
+The next discriminating data are timestamps at byte receipt, successful status decoding and temperature publication on the same producer clock. More aggregate interrupt polls cannot resolve the distinction.
+
+## A stalled refresh with four unsent results
+
+The direct runtime sends an eight-byte status before a new launch. After receiving that status the host expects STARTED before accepting a proof. A refresh that retains old work must collect a pending old result before changing the capture generation.
+
+We reproduced a conflict in a hosted run of the MCU foreground and native receiver. We filled all four slots with unsent synthetic results during receipt of a refresh, allowed one status byte, then raised READY again. With no earlier completed send to acknowledge, the MCU could neither free a slot nor insert a proof between status and STARTED. The original expired at the 1,024-turn job deadline. An ACK from a previously completed send can still free a slot in other cases.
+
+The candidate holds back status byte zero while the retaining refresh has a full queue. This lets the existing sender transmit an older result first. During a partial status it reserves the final slot for the last old-generation latch check. In the same scripted case the receiver got all five old-generation frames, the queue retired all five with deliberately invalid verdicts, and both launches completed. No test result was eligible for submission. The clean replacement control retained its four unsent clears and one canceled full latch. A repeated identical job did not relaunch.
+
+Reserving space also means a full queue can now delay a refresh even with READY low. Without space from an ACK it can reach the same deadline. The change assumes an asserted result stays intact until collection. Physical latch retention, frequency of this overlap and time cost remain unmeasured. During reservation the extra high READY observations are counted in local RAM only. The older lower bound of one exported capture poll per active turn cannot be used with this candidate. Neither READY samples nor test frames count as unique valid proofs.
+
+The isolated RV32I mailbox build grew from 27,744 to 27,820 bytes. Both builds retained the 2,560-byte session partition, 768-byte separation and 480-byte conditional stack bound. This comparison leaves the physical clock unbound. No firmware was deployed.
