@@ -418,3 +418,18 @@ Of 57 results, 56 had a subsequent dispatch. Match each successful next ARM witn
 The positive spans total 621.12 s of the 3,600.09 s host window (17.25%). Allowing 10 ms per positive span for host uptime quantization gives approximately 620.67 s. This measures a subset of time without MCU proof polling. ASIC activity, result availability and recoverable work during these spans remain unknown. These spans overlap earlier ACK-to-dispatch accounting.
 
 All 11 earlier-origin results followed spans of 1.59–29.65 s. V8 collected them after work replacement. Its software could not have queued those frames before replacement. To distinguish retained READY from later completion, prioritize observing READY before staging and at the first poll after RUN, with generation and extraction order, once qualified. Keep the direct runtime's separate queue analysis independent.
+
+## Fixed Timer0 conversion cannot qualify from the existing pair
+
+Even assuming no drift, no missed services and perfect Linux/controller rate agreement, the two saved Timer0 readings admit both of these periodic clocks. Each sample is half a tick past an edge. For each row use the difference of the sample times divided by 126,449 as the tick period. Subtract 7,026,776.5 periods from the first sample to get the implied zero.
+
+| First uptime (s) | Second uptime (s) | Implied zero (s) | Seconds for 59,800 ticks |
+|---:|---:|---:|---:|
+| 7054.8260 | 7181.4220 | 19.880704 | 59.869519 |
+| 7054.8205 | 7181.4295 | 19.152793 | 59.875667 |
+
+Both fit the recorded 10 ms bins and allow over four seconds before the supervisor birth bin. One common clock offset with unit slope encloses all six saved outer uptime windows inside their controller brackets. These are examples consistent with those timing constraints, not reconstructions of the oscillator or boot sequence.
+
+The same integer count spans durations differing by 6.148 ms within a 60 s trial. Any single conversion of that count therefore errs by at least 3.074 ms in one example. This exceeds the project's 2 ms experimental margin without assuming any clock instability. A fitted correction from this pair cannot qualify the elapsed-time provider.
+
+At the same 126.60 s calibration duration, a symmetric elapsed uncertainty of ±4.22 ms would consume the entire 2 ms allowance over 60 s even with exact tick phases and zero drift. With ±10 ms the corresponding idealized calibration needs at least 300 s. Neither suffices by itself to establish worst-case service gaps. Prioritize tighter independent timestamps and observation across restarts in the next protected measurement. No changes to runtime or protection.
