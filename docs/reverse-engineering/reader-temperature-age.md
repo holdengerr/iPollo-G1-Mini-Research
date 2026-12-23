@@ -38,3 +38,21 @@ These historical runs used forced original MCU loading and A4 initialization. Ti
 With zero reported UART owners before launch, the four fan readings at full-speed checks spanned 4,450–4,600 RPM. The first a04 sample had a minimum of 3,300 RPM. These discrete readings cannot establish continuous high cooling, a fan failure or a reduction in ASIC load.
 
 Even the stop command alone exceeded the 500 ms warning used in the host fixture in every trial. The recorded full restart procedure cannot justify that recovery budget. A warm reader transfer needs its own measured time to resume fresh supervision, including failure handling. None of these trials measured warm transfer or isolated buffering.
+
+## C08 startup overlap and within-run delivery
+
+Across five archived runs, only four of 352 cache observations showed all four fans at or above 4,025 RPM. Each was the first observation of its run. The recorded PWM requests in those four were 0, 50, 50 and 50 percent. None included a rail row. The capture allowed missing rail data below 225 seconds of reader uptime. The other 307 observations with a rail row never met the four-fan threshold. No sample saved a fan decision timestamp. These records cannot establish a joint handoff window. Missing telemetry does not establish a rail failure.
+
+The table uses differences between the first and last cache samples within each run, excluding startup and gaps between runs. Elapsed time uses target uptime at the start of each cache read. Reader and supervisor identities stayed constant within each run. All observations reported difficulty one.
+
+| Run | Reader | Samples | Rail rows | Max sampled status age (s) | Seconds | Status frames | Resyncs | Duplicates | Accepts | D1/min |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| a01 | beta | 71 | 62 | 12 | 1107.37 | 220 | 28 | 0 | 30 | 1.6255 |
+| a02 | refresh | 70 | 61 | 7 | 1098.77 | 219 | 0 | 17 | 36 | 1.9658 |
+| a03 | refresh | 71 | 62 | 8 | 1105.86 | 221 | 0 | 8 | 37 | 2.0075 |
+| a04 | beta | 70 | 61 | 16 | 1099.69 | 214 | 51 | 3 | 47 | 2.5644 |
+| a05 | refresh | 70 | 61 | 7 | 1102.26 | 220 | 0 | 4 | 28 | 1.5241 |
+
+No reject or reconnect increments appeared. Status age subtracts the latest decoded status epoch from the cache read's ending whole second. Sampling and the capture's 25-second age check limit what these maxima can establish.
+
+The refresh reader used unbuffered frame-oriented reads and changed work handling. Its 101 accepts in 3,306.89 seconds yielded 1.8325 D1/min versus 77 in 2,207.06 seconds or 2.0933 for beta. The rate ratio was 0.875 with an approximate 95% interval of 0.651–1.178 under independent constant-rate Poisson counts, using log standard error sqrt(1/101 + 1/77). The interval omits run-to-run variation and selection effects. Zero resyncs alongside 29 duplicates did not demonstrate higher accepted work. These bundled changes cannot isolate buffering or establish a general performance ceiling. No matched wall energy was captured here.
