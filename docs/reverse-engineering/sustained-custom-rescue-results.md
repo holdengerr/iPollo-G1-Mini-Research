@@ -40,3 +40,18 @@ In all 84 cases the lower 48 bits were 0 to 800 above the seed's lower 48 bits r
 V7 and V8 write the first four seed bytes to register 0x4100002c. Recovery adds 0x10000 to its readback before RUN. If readback retains the staged value, each such addition advances the upper 16 bits by one. All three independently witnessed rescued origins with a subsequent result in these records (later V7 generations 7, 11 and 22) show +1. Missing witnesses cannot establish absence of recovery. The returned nonce comes from separate registers. This association cannot count restarts, assign proof origin or establish the effect of rescue on yield.
 
 For a protected direct trial compare this difference with the extraction rescue count on independently matched current work with a unique seed. Keep older-origin cases separate and exclude ambiguous seed assignments. Retain the existing watchdog until that comparison tests whether the association persists. The 20 credits with a changed high field are an observed subset, not incremental credits attributable to recovery.
+
+## Does refresh leave time for a recovery?
+
+For the three archived V7 and V8 runs, retain only current-origin results whose ACK enqueue preceded the next logged pool notification, 28.2 seconds from the selected notification and the stated age from dispatch. These nested counts describe historical results, without applying any refresh or predicting its effect.
+
+| Dispatch age below | Current results | Changed upper field | Changed and accepted | Prior recovery witnessed on current result |
+|---|---:|---:|---:|---:|
+| 12 s | 25 | 0 | 0 | 0 |
+| 16 s | 33 | 6 | 5 | 0 |
+| 20 s | 39 | 10 | 9 | 0 |
+| 24 s | 46 | 16 | 15 | 3 |
+
+Six of eight additional results in the 12 to under 16 second band had a changed upper field. Five received credit. Marker sampling was sparse and V8 lacks these recovery observations. The absence of a marker cannot establish a recovery-free interval. Retain 12 s as the first direct trial and 16 s as a comparison only after validating lease margins. The longer rows are retrospective. The existing 20 s status deadline still applies.
+
+Interpret direct results using actual MCU turns. For consecutive observed fresh launches A and B, at most B − A low polls can advance the outgoing watchdog. The replacement turn polls the incoming job. Do not subtract every extraction turn because a stalled status can permit a low poll immediately after old-latch collection. With six samples spaced by 131072 low polls, a span below 786432 excludes a first watchdog recovery. Longer spans only establish opportunity. Separate refresh from pool replacement and withhold unclosed windows.
