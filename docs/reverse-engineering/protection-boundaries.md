@@ -1,6 +1,6 @@
 # G1 Mini protection and recovery boundaries
 
-**Stopping the host service does not establish that the ASIC is off.** In two checks during a stopped interval, no process held the mining UART. The four fans reported 4,475â€“4,600 RPM and the advancing rail cache reported 1,060 mV core. ASIC activity, instantaneous temperature and wall power remained unknown. In a separate recovery, the original service restarted and accepts rose from 3 to 7 over 49.63 seconds. That demonstrates recovery on one boot.
+**Stopping the host service does not establish that the ASIC is off.** In two checks during a stopped interval, no process held the mining UART. The four fans reported 4,475–4,600 RPM and the advancing rail cache reported 1,060 mV core. ASIC activity, instantaneous temperature and wall power remained unknown. In a separate recovery, the original service restarted and accepts rose from 3 to 7 over 49.63 seconds. That demonstrates recovery on one boot.
 
 ## Which responses remain available?
 
@@ -8,9 +8,9 @@ These are source paths conditional on the named components still running. No fau
 
 | Event | Available response | Limit |
 |---|---|---|
-| Lua exits | The [supervisor] waits for exit and relaunches with a 5â€“60 s backoff. | [Lua cleanup] can also request stock services on normal or caught-error exit. Check UART ownership again. Actual overlap is unproven. |
+| Lua exits | The [supervisor] waits for exit and relaunches with a 5–60 s backoff. | [Lua cleanup] can also request stock services on normal or caught-error exit. Check UART ownership again. Actual overlap is unproven. |
 | Lua hangs or its supervisor dies | Separately running helpers or MCU code may continue. | No child health deadline in the supervisor. The fan loop depends on Lua. |
-| High temperature or tach loss | [Automatic fan control] uses the highest valid board reading. Defaults request maximum at 70 Â°C. Missing or stale temperature branches use a 30 s threshold. | [UART status] can refresh before a valid temperature decode. [Fault reporting] flags heat and nonpositive tach readings under its configured checks. A recorded PWM request can survive helper failure. |
+| High temperature or tach loss | [Automatic fan control] uses the highest valid board reading. Defaults request maximum at 70 °C. Missing or stale temperature branches use a 30 s threshold. | [UART status] can refresh before a valid temperature decode. [Fault reporting] flags heat and nonpositive tach readings under its configured checks. A recorded PWM request can survive helper failure. |
 | Rail helper exits or stalls | The [service] launches it separately after a default 180 s. | No dedicated restart loop. [Boot health] can mark success on accepts before checking required telemetry. Missing telemetry only logs. |
 | UART fails | The separately running rail service may retain access over a functioning bridge. The direct firmware has a one-second tagged query timeout after RUN, contingent on a working foreground and clocks. | Neither lost communication nor a stale rail cache indicates that ASIC load has fallen. |
 | Service stops or host fails | The stop script signals processes. A running MCU may still execute local checks. | No demonstrated host-loss cutoff. Full service restart includes MCU initialization. |
@@ -21,7 +21,7 @@ These are source paths conditional on the named components still running. No fau
 
 The reconstructed Mini application sends sensor 0 in status and compares sensor 1 separately. At packed code `>= 0x1951` it writes `0x10001` to both clock controls, sets a hold and requests rebuild. Below `0x1650` it clears the hold. These are firmware codes. The control acknowledgement for `A6` precedes the same pair of writes.
 
-The hold suppresses recovery after six unchanged progress comparisons and skips conditional rebuild. Work staging still runs, and valid work can issue START. The governor can reprogram both clocks and issue START even when the tuned scalar stays fixed at 175. The secondary scalar normally follows floor(primary Ã— 1.8). Neither the write pair nor the progress counter measures physical shutdown or idle time.
+The hold suppresses recovery after six unchanged progress comparisons and skips conditional rebuild. Work staging still runs, and valid work can issue START. The governor can reprogram both clocks and issue START even when the tuned scalar stays fixed at 175. The secondary scalar normally follows floor(primary × 1.8). Neither the write pair nor the progress counter measures physical shutdown or idle time.
 
 ## What the rail cache establishes
 
