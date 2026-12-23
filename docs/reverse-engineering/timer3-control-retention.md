@@ -54,3 +54,27 @@ For all 404 confirmed attempts the saved sensor reply and work acknowledgment we
 From the host's recorded dispatch to its work acknowledgment, the median was 120 ms and the observed range was 110–200 ms. There were 362 intervals at 110–140 ms and 42 at 170–200 ms. The cause of the two groups is unresolved. The unmatched attempt was generation 34 of the [half-interval watchdog run](watchdog-half-interval-timeout.md), with 3040 ms from dispatch to the host end record. It had no recognized status or acknowledgment and is excluded from the confirmed interval distribution.
 
 The evidence favors measuring the selected thermal sample's age at both status and launch, including tied observations and pending launches. Subtracting the historical dispatch delay from the one-second freshness limit would assume a sample timestamp the captures do not contain.
+
+## Can an occasional long Timer3 gap hide in the V7 captures?
+
+The two physical V7 archives have 263 and 121 valid reads, respectively. A near-500 ms average does not exclude a long delay followed by faster service. The relevant question for commissioning is what the captured observations alone can exclude.
+
+Assume uninterrupted count identity, ordered coherent reads, and that a visible count is replaced before the next count advances. A read of count c gives an upper bound on event c from the return time and a lower bound on event c+1 from the read start. Allowing publication and service to coincide, the reads enclose transitions from count 3 through 1080 in each run. No minimum spacing is imposed in the first two numeric columns.
+
+| V7 run | Transitions bounded below 1 s | Transitions bounded below 6 s | Maximum upper bound with 500 ms minimum spacing |
+|---|---:|---:|---:|
+| Rescue | 117 / 1077 | 162 / 1077 | 852.340 ms |
+| Late proof | 41 / 1077 | 83 / 1077 | 796.612 ms |
+
+Only 245 of 2154 intervals have upper bounds below six seconds without the spacing assumption. The remainder are unresolved. The six-second comparison illustrates observation coverage only. It excludes detection and actuation costs. V7 counts during IDLE while suppressing event publication, so apparent gaps do not establish interruptions.
+
+A narrower check uses only same-generation reads 220–280 ms apart whose counts differ by one. They bracket 124 and 50 publications. For a candidate minimum spacing P, event time minus count times P cannot decrease. At each transition take the tightest earlier lower bound and later upper bound on that residual. Their difference plus P bounds the individual gap. The calculation permits unequal intervals and propagates across unobserved counts.
+
+| Run | Counts enclosed | Largest allowed gap at P = 500 ms | At P = 499.5 ms |
+|---|---|---:|---:|
+| Rescue | 163–1051 | 707.698 ms | 924.968 ms |
+| Late proof | 42–1049 | 680.883 ms | 1021.956 ms |
+
+The late-proof result crosses one second when the assumed minimum changes by only 0.5 ms. Neither the cooldown nor the two timer-control writes establish that minimum. A notice read can skip the control writes even when the count advances. Delayed publication or catch-up can further weaken these bounds.
+
+For the next permitted measurement, retain the maximum elapsed interval across **all** phases using an independently characterized timebase, including idle periods and the final incomplete interval. A separate observer must cover a stalled MCU. A cumulative count alone cannot establish the longest gap or a shutdown deadline.
