@@ -469,3 +469,16 @@ Use adjacent valid timer markers. Bound the window from the beginning of the fir
 If all N increments happened outside k waits, even granting one immediate edge in each remaining segment, the minimum interservice spacing within segments could be at most remaining time divided by N − (k + 1). This yields 135.65 ms and 137.72 ms upper bounds. A 500 ms periodic model frozen through these waits cannot reproduce either capture. Even with only 250 ms minimum spacing, at least 246 and 89 increments respectively would fall inside waits. The spacing assumptions are sensitivity tests. The captures cannot exclude bursts or determine individual edge times.
 
 For a protected timing experiment retain a cumulative service count across acknowledged idle and active work. Use separate phase observations for proof polling. Suppression of timer markers during idle obscures service timing. Neither marker continuity nor a timer count demonstrates ASIC activity, independent clock accuracy or autonomous shutdown.
+
+## Installed reader reply accounting over two consecutive intervals
+
+December 23, 2026. The same pre-beta Lua reader and original G22 remained in service. These are passive counter differences at unchanged difficulty one. Each endpoint had two read-only meter samples bracketing the miner observation.
+
+| Interval | Reader seconds | Good replies | Duplicates | Accepted | Wall Wh |
+|---|---:|---:|---:|---:|---:|
+| M27 to M30 | 2940 | 136 | 29 | 107 | 83.366 |
+| M30 to M31 | 3654 | 172 | 38 | 134 | 103.612 |
+
+Neither rejects nor stale suppressions increased. Across 6,594 reader seconds, 308 good replies minus 67 duplicates equals 241 accepts. The cumulative discrepancy of four replies after accounting for those categories was unchanged. This is aggregate accounting. It cannot identify individual proof origins, measure unsent clears or establish that eliminating retries would generate more work.
+
+M30 to M31 yielded 2.200 accepted difficulty/minute (conditional Poisson 95% interval 1.844–2.606), approximately 1,293 accepted difficulty/kWh and 102.11 W over 3,652.8 meter seconds. The successive rate ratio was 1.008 (approximate 95% log-rate interval 0.782–1.299 assuming independent Poisson counts). Both periods used the same implementation. No custom performance gain follows from this comparison.
