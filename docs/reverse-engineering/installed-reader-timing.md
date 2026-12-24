@@ -520,3 +520,23 @@ For each returned frame, compare its eight-byte nonce at offset 4 with each work
 Of the 84 proofs, 64 matched the generation current at observation. Another 14 matched one dispatch earlier, four matched two earlier and two matched three earlier. Preserve work history across replacement bursts. A verifier restricted to the observation generation cannot establish those 20 earlier origins. Check pool eligibility separately before submission.
 
 This is a retrospective comparison using all issued work up to each observation. It does not reproduce live pruning, deadlines or duplicate suppression. The absence of competing aliases in these captures gives no general uniqueness guarantee. No additional mining credit or speedup is claimed.
+
+## Verification cost on the physical G1 host, December 24
+
+The 30-minute retention setting would have covered a median of 66 work dispatches at the 57 proof observations in the V8 hour. The range was 3 to 76, with 40 observations above 32. This is a count from dispatch timestamps, not measured Lua table occupancy.
+
+We ran two short CPU tests on the same G1 boot with the installed service unchanged. The first used the default compiler settings for the project ARM verifier module. The second added `-O2` to the same GCC 15.2 build. Each ran under installed Lua at nice 10. Both checked the archived generation 83 result against 80 distinct work challenges from generations 83 through 4. Only generation 83 verified in the preliminary check. No mining serial device, pool connection or power control was used by either test.
+
+For each depth, populate the reader's retained table with that many of the most recent entries, using distinct assignment keys. Time the Lua verification function with Linux CLOCK_MONOTONIC. It checks the selected challenge first and checks the remaining entries for competing matches. Timing includes conversion of the result table to bytes and excludes table setup, serial I/O and pool submission. Alternate ascending and descending depth sweeps eight times per build. Each cell reports the minimum / median / maximum across 16 observations, in microseconds.
+
+| Retained entries | Default build | Optimized build |
+|---:|---:|---:|
+| 1 | 659 / 661 / 771 | 259 / 261 / 313 |
+| 4 | 2074 / 2110.5 / 2778 | 682 / 695.5 / 741 |
+| 16 | 7739 / 8040.5 / 9319 | 2379 / 2396.5 / 3162 |
+| 32 | 15314 / 15529 / 16924 | 4657 / 4740.5 / 6085 |
+| 80 | 38054 / 40489.5 / 43358 | 11559 / 11921 / 14420 |
+
+At 80 entries the median fell by 28.57 ms (70.6%). Keep the history checks in the optimized candidate. Even the optimized scan can occupy the reader for more than 10 ms. Measure the interval to the next serial read during real work before choosing a separate verification worker.
+
+The builds ran sequentially with a repeated proof and warmed inputs. Scheduling and cache state may differ. The maximum is an observation, not a deadline guarantee. These runs establish host-side execution cost only. They provide no estimate of additional pool credits, measured wall energy or sustained mining performance.
