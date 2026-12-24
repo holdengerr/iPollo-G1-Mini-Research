@@ -503,3 +503,20 @@ The physical G1 Mini ran these tests using its installed Lua runtime and private
 To reproduce the table from the [64 timing observations](reader-reply-timing.csv), sum the last two columns for each total. In each consecutive nonoverlapping pair subtract the immediate total from the delayed total. For each 32-value series use the mean of sorted positions 16 and 17 for the median and position 31 for nearest-rank p95.
 
 These times end at the host flush. They cannot date MCU receipt, reconstruct the earlier mining run or establish a gain in accepted work. Compare buffering, parser scheduling and reply delay separately with job policy and hardware settings held constant.
+
+## Nonce lookup across three historical hybrid runs
+
+Keep the middle-four-byte lookup when choosing candidate work for verification. In the two [V7 runs](sustained-custom-rescue-results.md) and the [V8 hour](one-hour-asic-work-result.md) on December 4, **20 of 54 historically accepted results** had no four-byte nonce prefix in common with the original work seed. All 20 matched bytes 3 through 6 instead, counting from one.
+
+| Capture | Assignments | Proofs | Accepts | Middle only, proofs | Middle only, accepts | Earlier origin, proofs | Earlier origin, accepts |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| V7 initial | 27 | 14 | 7 | 1 | 0 | 6 | 0 |
+| V7 later | 25 | 13 | 10 | 7 | 6 | 3 | 0 |
+| V8 hour | 149 | 57 | 37 | 20 | 14 | 11 | 2 |
+| Total | 201 | 84 | 54 | 28 | 20 | 20 | 2 |
+
+For each returned frame, compare its eight-byte nonce at offset 4 with each work seed at offset 242 issued in that run through the observation generation. The Lua lookup uses the full value, six-byte prefix, four-byte prefix and separately tagged middle four bytes. Independently apply the native lane-aware cycle verifier to each issued challenge and the returned proof. Both methods identified the same single generation for each proof. Compare result frame digests with positive pool replies to count accepts. The middle-only and earlier-origin columns overlap by one proof with no credit.
+
+Of the 84 proofs, 64 matched the generation current at observation. Another 14 matched one dispatch earlier, four matched two earlier and two matched three earlier. Preserve work history across replacement bursts. A verifier restricted to the observation generation cannot establish those 20 earlier origins. Check pool eligibility separately before submission.
+
+This is a retrospective comparison using all issued work up to each observation. It does not reproduce live pruning, deadlines or duplicate suppression. The absence of competing aliases in these captures gives no general uniqueness guarantee. No additional mining credit or speedup is claimed.
