@@ -482,3 +482,24 @@ December 23, 2026. The same pre-beta Lua reader and original G22 remained in ser
 Neither rejects nor stale suppressions increased. Across 6,594 reader seconds, 308 good replies minus 67 duplicates equals 241 accepts. The cumulative discrepancy of four replies after accounting for those categories was unchanged. This is aggregate accounting. It cannot identify individual proof origins, measure unsent clears or establish that eliminating retries would generate more work.
 
 M30 to M31 yielded 2.200 accepted difficulty/minute (conditional Poisson 95% interval 1.844–2.606), approximately 1,293 accepted difficulty/kWh and 102.11 W over 3,652.8 meter seconds. The successive rate ratio was 1.008 (approximate 95% log-rate interval 0.782–1.299 assuming independent Poisson counts). Both periods used the same implementation. No custom performance gain follows from this comparison.
+
+## Three separate host effects measured on December 24
+
+The physical G1 Mini ran these tests using its installed Lua runtime and private pseudo-terminals. The mining reader stayed in place. Synthetic traffic never went to the G22. The measurements distinguish three effects that would otherwise be easy to confound in a mining comparison.
+
+**Where unread data sits.** Queue 372 bytes and read 256. With default buffering, the kernel reported zero bytes via FIONREAD while stdio held 116 unread bytes. With buffering disabled before stream use, the kernel held 116 and stdio held zero. A second read recovered the exact 116 bytes in both cases. There was no intervening write. A zero kernel count alone cannot identify an empty receive path.
+
+**When parsing resumes.** A reduced parser received an eight-byte status and a complete 186-byte result with valid CRC in one read. We imposed three empty reads followed by another status. A single pass left the entire result pending until more data arrived. The elapsed time from the first read returning to flushing the good reply was 470 ms with default buffering and 480 ms unbuffered. Allowing a second pass sent the reply before more data arrived, in 30 ms in both modes. Each combination ran once at 10 ms resolution. The imposed silence determines much of that difference. We have no estimate of how often the real UART delivers this pair together.
+
+**How long a requested 5 ms wait takes.** The host ran 16 blocks in immediate, delayed, delayed, immediate order, each trial on a fresh unbuffered pseudo-terminal. We bracketed the decision and optional nixio.nanosleep(0, 5000000) call with CLOCK_MONOTONIC, then timed hex conversion, write and flush together. The peer verified the exact eight-byte good reply after timing stopped. All 64 replies matched.
+
+| Elapsed microseconds | Minimum | Median | 95th percentile | Maximum |
+|---|---:|---:|---:|---:|
+| Immediate through flush | 86 | 155.5 | 359 | 501 |
+| Delayed wait alone | 5066 | 5095.5 | 5504 | 5846 |
+| Delayed through flush | 5222 | 5314.5 | 5755 | 6015 |
+| Added time per adjacent pair | 4918 | 5136 | 5601 | 5917 |
+
+To reproduce the table from the [64 timing observations](reader-reply-timing.csv), sum the last two columns for each total. In each consecutive nonoverlapping pair subtract the immediate total from the delayed total. For each 32-value series use the mean of sorted positions 16 and 17 for the median and position 31 for nearest-rank p95.
+
+These times end at the host flush. They cannot date MCU receipt, reconstruct the earlier mining run or establish a gain in accepted work. Compare buffering, parser scheduling and reply delay separately with job policy and hardware settings held constant.
