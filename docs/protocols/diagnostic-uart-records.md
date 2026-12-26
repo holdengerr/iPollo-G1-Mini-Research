@@ -25,3 +25,13 @@ Two earlier mining captures from November 29 had 15 and 11 complete DDR reports 
 4. Report collection times for each field only where indexed receiver chunks exist. Raw byte distances do not measure elapsed time. A rolling file may omit earlier events, and the collector may miss bytes.
 
 The counts describe retained messages. They cannot establish a channel sample rate, a loss percentage or how often the controller reprogrammed the regulator.
+
+## Collector overhead on the same unit
+
+A separate 20-second physical observation on December 26 measured the installed optional Linux diagnostic collector. Its process identity and script hash matched at both endpoints. This is a property of that collector implementation. It is not an estimate of stock firmware overhead.
+
+The script opens a new reader for each block of up to 256 bytes. Once the rolling file exceeds 262144 bytes, it copies the last 262144 bytes to a temporary file and renames it over the original. This creates intervals without a reader. The test did not measure the duration of those intervals.
+
+At 201 staggered sampling instants the observer checked the file identity, temporary file metadata and file identity again. No UART was opened by the observer. There were 171 observed inode changes. Multiple replacements can occur between samples. At the first check of each instant, 47 sizes exceeded the rolling limit. The temporary file was visible 21 times, including 11 partial copies. Assuming each observed replacement came from this script, at least 42.75 MiB of logical file data was published in the interval. This does not measure storage-device writes.
+
+The four-CPU aggregate from the first eight /proc/stat CPU counters advanced by 7120 ticks. The shell accumulated 49 ticks, its waited-for children 527, and the observer 12. Combined shell and child CPU time was 8.09% of recorded aggregate ticks. Child CPU is charged on reap, so accounting can cross the interval boundaries. It includes all helper work. These measurements do not establish a UART loss rate, a wall-energy saving or a change in accepted mining work.
