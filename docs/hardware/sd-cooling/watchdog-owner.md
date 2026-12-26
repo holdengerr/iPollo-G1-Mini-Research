@@ -13,3 +13,5 @@ An open descriptor establishes neither the heartbeat interval nor the response t
 ## H3 idle controls
 
 The policy0 governor, minimum and maximum scaling files and cpuidle current_driver were absent. The matching SD build enables CONFIG_CPU_FREQ but omits CONFIG_CPU_IDLE. Its four CPU device-tree nodes list only compatible, device_type and reg. None declares operating points. These observations provide no measured clock frequency, residency or component power. The [idle measurement](dwell.md) covers the whole appliance.
+
+See [temperature source availability](thermal-availability.md) for the separate Linux sensor dependencies.
