@@ -18,3 +18,20 @@ The monitor checked the character section of /proc/devices before and after the 
 Use per-boot character registration and compare opened device identity before issuing commands. Do not hard-code major 246. A virtual class object does not establish which fan responds or which tach input corresponds to it. Physical polarity, stall floor, response to individual duty changes and cooling during loss of control remain unmeasured by this observation.
 
 Sanitized original result SHA256 65f7f841a53c351671bdc221cbee957b5fac2f80f5c9efe98e51905e4a954b5f. Related implementation is in holdengerr/iPollo-G1-Mini-Custom-Firmware#52.
+
+## Independent tach input observation
+
+On December 26, 2026 at 06:17:53 to 06:17:55 UTC the running helper held four distinct read-only descriptors. Two observations agreed at target uptime 261553.37 seconds. Both fell in one centisecond bin.
+
+| Helper input index (1-based) | GPIO | Observed file descriptor | Access |
+|---|---:|---:|---|
+| 1 | 17 | 3 | Read only |
+| 2 | 16 | 4 | Read only |
+| 3 | 21 | 5 | Read only |
+| 4 | 20 | 6 | Read only |
+
+The helper ELF SHA256 was 859930671fb670d624f329bd057acd7522dca40e62af5b7389a0982acf6edbbc. The array at 0x102d0 and descriptor loop at 0x215a0 through 0x2167c establish its input order. The sampling loop counts rising edges and scales by 25. The observed descriptor numbers are local to this process. Do not hard-code them.
+
+The observation bracketed the helper PID, birth ticks, parent, arguments, executable identity and host boot. It compared device and inode metadata for each already-open descriptor against the four distinct GPIO value files and checked octal access flags from fdinfo. The observer neither opened nor sampled any GPIO value. The input order does not prove that the PWM table above has the same physical ordering. It also does not establish edge acquisition, rotor speed, pulses per revolution, or thermal safety.
+
+Original result SHA256 b3696fd4e85f286c8866f5c4c27c04fe6edf7f1b283e8fed07ce14af181ec7da.
