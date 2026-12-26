@@ -30,3 +30,13 @@ About 30 minutes after Linux started, two snapshots 5.006 seconds apart showed z
 The SD kernel counts attempts containing a low-seven-bit address match for 0x7e at the instrumented controller callbacks. The result covers the current adapter instances only. It cannot exclude traffic before probe, external masters, unsupported paths or MCU activity independent of Linux.
 
 The GPIO LED driver reported reset1 requested high at both boundaries, matching the device tree default on PD3. This is cached software intent. A completed low-high pulse would leave the same value. Electrical reset, MCU execution and individual rail states remain unknown.
+
+## Separate short meter recording
+
+This December 26 recording contains only wall-meter observations. The planned simultaneous host observation never started. No claim about fan state, board activity or deployed firmware follows from these samples. The relative CSV contains only elapsed request start and end times, displayed watts and change in cumulative Wh. Run `python3 -B meter_edges.py` beside `meter.csv`.
+
+Across 271 reads the request midpoint span is 135.0036 s. Time-weighted display power is 14.7030 W. Dividing the entire 0.596 Wh change by this span gives 15.8929 W. The earlier 15.85 W estimate used a slightly longer wrapper interval. The first counter increase appears within 1.63 seconds of starting. The final increase appears before 119.63 seconds. Counting all five steps against the recording duration includes an unknown contribution before recording and misses the trailing fraction.
+
+From the first visible increase to the last there are four complete increments totalling 0.476 Wh. Bracketing each update by the previous request start and current request end gives 117.3739 to 118.6199 s, equivalent to 14.4461 to 14.5995 W. This range covers request timing alone. It excludes meter accuracy, counter rounding and variable reporting delay. Even its upper end is below the displayed 14.7 W minimum. The two channels are not interchangeable. The short full-window result cannot establish a physical excursion above 15 W.
+
+At this load a single observed 0.120 Wh step contributes 0.12 W over an hour or 0.10 W over 72 minutes. Use time-aligned full-window energy for matched mining comparisons, retain the update brackets and report boundary sensitivity separately. Never trim energy without matching the work interval. Check the actual step size again under load.

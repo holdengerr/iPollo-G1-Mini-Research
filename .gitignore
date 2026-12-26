@@ -17,3 +17,5 @@ ghidra-project/
 outputs/
 captures/
 artifacts/
+# Reviewed relative-only meter recording
+!/docs/hardware/sd-cooling/meter.csv
