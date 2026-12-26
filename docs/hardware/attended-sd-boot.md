@@ -28,3 +28,5 @@ Each window contains 91 meter readings over approximately 45 seconds. The meter 
 | After SD startup | 15.288 | 15.1 to 15.6 |
 
 The mean fell by 88.854 W. The SD window exceeded 15 W by 0.288 W. Neither trace separates individual rails or fans. The post-boot interval precedes the tach freshness check. This was a cold boot into a different environment. It does not demonstrate a standby transition, ASIC shutdown, sustained power, performance per kWh or a wake cycle.
+
+A later [watchdog ownership observation](sd-cooling/watchdog-owner.md) identifies the Linux service holding the device and documents the exposed CPU power controls.
