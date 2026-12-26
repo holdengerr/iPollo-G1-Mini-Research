@@ -54,6 +54,8 @@ If the DCT identification holds, the data sheet pairs pins 3 and 6 for clock and
 
 The useful next distinction is which side, if either, connects to the header SDA/SCL pair and whether the other side reaches the G22, EEPROM or either host-facing two-wire pair. A photograph of adjacent traces cannot establish these connections. The device would not itself supply a temperature reading or evidence of regulator shutdown. See [SD temperature availability](sd-cooling/thermal-availability.md).
 
+The six CON1 pad centers in the 1500 by 2000 previews place the apparent U313 center from IMG_5277 near (671, 1507) on IMG_5269 by a local affine fit. A separate projection from four mounting holes gives (672, 1489). The 18-pixel vertical disagreement limits precision. Both place the center near the gap between the left and middle projecting posts. The spacer, posts and shadows obscure part of the surrounding area. Visible tracks near EN1 and above the rear pads cannot be followed continuously to U313. This view cannot establish SDA or SCL continuity, sensor access or an independent protection path.
+
 ## Evidence
 
 - Board photography identified `ISL68127` on the mining-side board.
