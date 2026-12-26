@@ -15,3 +15,9 @@ An open descriptor establishes neither the heartbeat interval nor the response t
 The policy0 governor, minimum and maximum scaling files and cpuidle current_driver were absent. The matching SD build enables CONFIG_CPU_FREQ but omits CONFIG_CPU_IDLE. Its four CPU device-tree nodes list only compatible, device_type and reg. None declares operating points. These observations provide no measured clock frequency, residency or component power. The [idle measurement](dwell.md) covers the whole appliance.
 
 See [temperature source availability](thermal-availability.md) for the separate Linux sensor dependencies.
+
+## SD v4 service interval and timeout mismatch
+
+Static inspection of the retained ARM procd (SHA256 9e0e4c1d6101397baed8a228fde4794e52323c3c721b6b15d70c073d22d3e4e8) found a five-second initial feed interval at 0x14024 and a 30-second initial timeout at 0x14028. The startup call at 0x70b4 reaches WDIOC_SETTIMEOUT at 0x10b58 with the latter address. On the matching Linux 6.12.71 build, sunxi_wdt.c sets max_timeout to 16 seconds and supplies no max_hw_heartbeat_ms. The generic watchdog_timeout_invalid check and watchdog_dev.c reject an unchanged 30-second request with EINVAL. This is a conditional code-path finding. Neither the live argument nor the resulting hardware timeout was captured.
+
+The callback writes one X at 0x700c and schedules the next call at 0x7044 even after logging a negative return. The descriptor at 0x14004 is shared with the timeout routine. A scheduled callback cannot prove successful service. Even a successful feed every five seconds would leave four seconds per interval outside the supervisor's one-second freshness window. Preserve PID 1 ownership. A Linux watchdog feed cannot establish G22 progress or selective compute shutdown.
