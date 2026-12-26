@@ -44,6 +44,16 @@ This strongly suggests a shared firmware base that can operate across more than 
 | `FT24C16A` | serial I2C EEPROM | board-local configuration or calibration storage |
 | `MX25U4033E` | 1.8 V SPI NOR flash | local non-volatile storage |
 
+## Candidate two-wire translator at the regulator end
+
+In the [board overview](../../assets/photos/hash-board-g22-front.jpg), the small eight-lead device immediately to the right of the six regulator contacts lies between CU32 and the RU2/CU33 group, near TP11. The partly obscured designator appears to be U313. Two closer views show an apparent `7BD` over `1AY`. The overview locates the part but does not resolve the marking by itself.
+
+The [TI PCA9306 data sheet](https://www.ti.com/lit/ds/symlink/pca9306.pdf) lists `7BD` with a G, S or Y marking variant for the eight-lead DCT package. This supports a bidirectional two-wire level translator as a candidate. The [TI LM75A data sheet](https://www.ti.com/lit/ds/symlink/lm75a.pdf) lists different markings for its eight-lead packages. The short code alone cannot establish the manufacturer or exclude all compatible sensors.
+
+If the DCT identification holds, the data sheet pairs pins 3 and 6 for clock and 4 and 5 for data. Pin 8 enables the translator. It must not be confused with the neighboring header's EN0 or EN1 labels. Disabled translation could isolate two bus segments. No enable state, voltage or route has been measured.
+
+The useful next distinction is which side, if either, connects to the header SDA/SCL pair and whether the other side reaches the G22, EEPROM or either host-facing two-wire pair. A photograph of adjacent traces cannot establish these connections. The device would not itself supply a temperature reading or evidence of regulator shutdown. See [SD temperature availability](sd-cooling/thermal-availability.md).
+
 ## Evidence
 
 - Board photography identified `ISL68127` on the mining-side board.
