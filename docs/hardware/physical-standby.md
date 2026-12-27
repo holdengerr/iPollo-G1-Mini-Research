@@ -53,6 +53,7 @@ All reads below were acknowledged and passed the PMBus checksum. [Full table](..
 The G22 is the only route to the regulator found. The host connector's `EN1` contact faces a carrier contact marked `NC`, and only one I2C pair
 crosses to the mining side (photo labels, not continuity). With `16h` the OPERATION command does nothing. The datasheet value `1Eh` would make both the
 enable pin and OPERATION necessary, which gives each output its own off command. That has not been tried.
+[Power domains, control paths and the proposed test](regulator-shutdown-proposal.md).
 
 The core target was lowered live from 1060 to 860 mV in 20 mV steps and returned.
 [Steps](../appendices/physical-standby-data.md#core-voltage-steps). Wall power fell from 23.5 to 19.0 W in matching steps, which
@@ -88,6 +89,33 @@ the same label as its 12 V input connector (photo). The eight transistors beside
 signals, and no power switch is visible. So the fans have 12 V whenever the unit does, and they keep their own minimum speed when PWM is parked
 (speed floor measured, cause inferred). Stopping them would need a hardware change.
 
+## Automatic guard
+
+A service on the miner stops the ASIC when nothing is in charge of it. It uses no Shelly, no other computer and no network.
+
+**The one demonstration.** The mining service was stopped on purpose while the ASIC kept hashing. Nothing else was done. Seconds after that stop:
+
+| Time | Event |
+|---|---|
+| 0 s | Mining service stopped. The ASIC keeps running |
+| 32 s | Guard puts all fans to 100 % |
+| 63 s | Guard asks for a stop (`compute_without_miner`) |
+| 66 s | Both clocks held and read back. ASIC progress stopped |
+| 87 s | Core at 860 mV, cooling, sensor code down from 1636 to 1379 |
+| 145 s | Standby: G22 in reset, fans at their floor |
+
+90 regulator transactions, no retries. Mining was started again afterwards without a reboot. **Measured, one run.**
+
+| Condition | Action | Status |
+|---|---|---|
+| ASIC clocks released and no program owns the G22 serial port | Full fans 30 s, stop 60 s | **Demonstrated once** |
+| A fan reading fails while mining | Full fans 30 s, stop 120 s | Not triggered on the miner |
+| Miner statistics stop changing | Full fans 180 s, stop 420 s | Not triggered on the miner |
+| Sensor code 1850, then 1930 for 10 s | Full fans, then stop | Not triggered on the miner. Installed G22 images only |
+| No answer from the G22 for 120 s | Full fans only, no stop | Not triggered on the miner |
+
+It does not cover a hung or crashed Linux, a regulator fault, or anything faster than its 5 s check. During an ordinary reboot wall power was 22 to 26 W, so the ASIC was not hashing (measured). If Linux hung without rebooting, the ASIC would probably keep running (inferred).
+
 ## Sensor code
 
 The G22 reports two packed decimal sensor codes every 14.7 s. They read 1680 to 1690 while hashing and about 1200 after cooling. They
@@ -112,6 +140,6 @@ These ran with retry logging in place: 101 regulator transactions, no retries an
 ## Open
 
 - Which rail feeds the G22's own processor, and whether it survives losing the core rail. If not, only a power cycle recovers the board. No rail was switched off.
-- What makes up the remaining 9.9 W. Taking three of the four Linux cores offline saved only 0.09 W (10.00 W and 9.99 W with four cores, 9.91 W with one,
+- What makes up the remaining 9.9 W. [An estimate](regulator-shutdown-proposal.md#where-the-99-w-goes) puts 2.5 to 3 W in the core rail. Taking three of the four Linux cores offline saved only 0.09 W (10.00 W and 9.99 W with four cores, 9.91 W with one,
   100 s each), so idle cores are not a useful saving. The split between regulator, memory, controller board, fans and supply loss is not measured.
 - Temperature while the G22 is in reset. After 100 s in that state the sensor code was unchanged.
