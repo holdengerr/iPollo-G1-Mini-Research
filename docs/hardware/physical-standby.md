@@ -94,8 +94,22 @@ The G22 reports two packed decimal sensor codes every 14.7 s. They read 1680 to 
 have no established conversion to degrees. By reconstruction the firmware computes them in steps of a tenth of a degree with an unknown offset. Software that reads the packed digits as a binary number shows values
 such as "57 °C" that are not temperatures.
 
+After 47 minutes in standby and about 10 s after the G22 was reloaded, the code read 1207 while the regulator reported 37 °C and the Linux chip about 29 °C.
+If the die was between those two and the reconstructed scale is right, hashing at 1685 would be roughly 77 to 85 °C. This is a model, not a calibration.
+
+## Long standby and restart
+
+| Test | Result |
+|---|---|
+| 45 minutes in standby | 9.98 W mean, 9.9 to 10.5 W, no drift, fans 1,325 to 1,400 RPM, no fan fault. Accepted share 80 s after the start command |
+| Direct restart, compute held and handed back at 1060 mV | Accepted share after 48 s, one run |
+| Mining service stopped with the ASIC still running | The guard service held the clocks 66 s later and reached standby after 145 s, one run |
+
+These ran with retry logging in place: 101 regulator transactions, no retries and no repeated line writes.
+
 ## Open
 
 - Which rail feeds the G22's own processor, and whether it survives losing the core rail. If not, only a power cycle recovers the board. No rail was switched off.
-- What makes up the remaining 9.9 W.
+- What makes up the remaining 9.9 W. Taking three of the four Linux cores offline saved only 0.09 W (10.00 W and 9.99 W with four cores, 9.91 W with one,
+  100 s each), so idle cores are not a useful saving. The split between regulator, memory, controller board, fans and supply loss is not measured.
 - Temperature while the G22 is in reset. After 100 s in that state the sensor code was unchanged.
