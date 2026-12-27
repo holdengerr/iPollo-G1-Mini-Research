@@ -50,6 +50,10 @@ All reads below were acknowledged and passed the PMBus checksum. [Full table](..
 | Page 1, core | 1060 mV, about 9.5 A with clocks held | about 10 W with no compute |
 | Core undervoltage trip | 800 mV | Latches the output off until the enable pin cycles (datasheet) |
 
+The G22 is the only route to the regulator found. The host connector's `EN1` contact faces a carrier contact marked `NC`, and only one I2C pair
+crosses to the mining side (photo labels, not continuity). With `16h` the OPERATION command does nothing. The datasheet value `1Eh` would make both the
+enable pin and OPERATION necessary, which gives each output its own off command. That has not been tried.
+
 The core target was lowered live from 1060 to 860 mV in 20 mV steps and returned.
 [Steps](../appendices/physical-standby-data.md#core-voltage-steps). Wall power fell from 23.5 to 19.0 W in matching steps, which
 is evidence of a real rail change independent of the regulator's own report. **Measured.**
@@ -79,17 +83,19 @@ PWM output *n* drives tach input *n* for all four fans. Between 25 % and 100 % s
 the command rises again they leave that floor between 25 % and 35 %.
 [Curve](../appendices/physical-standby-data.md#fan-curve). The four fans use 4.2 W more at 100 % than at the floor. **Measured.**
 
-**Zero RPM was not reached.** The floor is probably set inside the fans (inferred). Stopping them needs their supply switched,
-and no switch that Linux controls has been found (open).
+**Zero RPM is not available from this board's PWM.** The controller board's solder side labels the supply pin of every fan connector `DC_IN`,
+the same label as its 12 V input connector (photo). The eight transistors beside the connectors match four PWM and four tach
+signals, and no power switch is visible. So the fans have 12 V whenever the unit does, and they keep their own minimum speed when PWM is parked
+(speed floor measured, cause inferred). Stopping them would need a hardware change.
 
 ## Sensor code
 
 The G22 reports two packed decimal sensor codes every 14.7 s. They read 1680 to 1690 while hashing and about 1200 after cooling. They
-have no established conversion to degrees. Software that reads the packed digits as a binary number shows values
+have no established conversion to degrees. By reconstruction the firmware computes them in steps of a tenth of a degree with an unknown offset. Software that reads the packed digits as a binary number shows values
 such as "57 °C" that are not temperatures.
 
 ## Open
 
-- Whether the G22 survives losing the core rail. If not, only a power cycle recovers the board. No rail was switched off.
+- Which rail feeds the G22's own processor, and whether it survives losing the core rail. If not, only a power cycle recovers the board. No rail was switched off.
 - What makes up the remaining 9.9 W.
 - Temperature while the G22 is in reset. After 100 s in that state the sensor code was unchanged.
