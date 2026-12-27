@@ -1,0 +1,94 @@
+# Stopping compute, regulator access, fans and standby power
+
+Measured on one G1 Mini on December 27, 2026 UTC, in one Linux boot, with community firmware 1.2.1-test5 and its
+tuned G22 application (2100 MHz DDR, 1060 mV core). Wall power is a 1 Hz Shelly plug reading. Labels: **measured**,
+**datasheet** (Renesas FN8748), **inferred**, **open**.
+
+## Results
+
+| State | Fans | Wall power |
+|---|---|---|
+| ASIC hashing | 50 % command | about 102 W |
+| ASIC hashing | 100 % | 104 to 106 W |
+| Both ASIC clocks held | 100 % | 23.4 W |
+| Clocks held | lowest command | 19.3 W |
+| Clocks held, core 860 mV | 100 % | 19.0 W |
+| G22 in reset, core 1060 mV | 100 % | 16.0 W |
+| **G22 in reset, core 860 mV** | lowest command, about 1,350 RPM | **9.9 W** |
+
+Linux and the network stayed up in every state. Mining resumed from the last state to a pool-accepted share in 61 s
+without a Linux reboot. **Measured.**
+
+## Stopping the mining program does not stop the ASIC
+
+With the mining service gone for half an hour, the miner still drew about 100 W on its last job. The fans kept their last
+setting with nothing on Linux controlling them. **Measured.**
+
+## Linux can reach G22 memory and registers while the application runs
+
+The I2C device at `0x7e` takes a four-byte big-endian address, then returns or accepts four big-endian bytes. This works on the live
+application for RAM, clock gates and the port that carries the regulator bus. Every write returned `ENXIO`, including the
+ones that took effect, so confirm each by reading back. **Measured.**
+
+To hold compute: write 0 to RAM `0x6dec` and `0x6dd8` (the two restart countdowns), then `0x10001` to `0x40000100` and
+`0x40000118` (the clock gates). ASIC progress at `0x41000030` stops, and the G22 keeps running. Without the first two writes the
+firmware restarts compute by itself after up to 300 s (instruction replay). The RAM addresses belong to this
+application build. The hold outlasted that time in this session. **Measured.**
+
+`/sys/class/leds/reset1/brightness` at 0 holds the G22 in reset. The stock-format loader restarts it in 7 s. **Measured.**
+
+## Regulator
+
+All reads below were acknowledged and passed the PMBus checksum. [Full table](../../assets/data/physical-standby/regulator-registers.csv).
+
+| Item | Value | Meaning |
+|---|---|---|
+| IC_DEVICE_ID | `49D22800` | ISL68127 |
+| ON_OFF_CONFIG | `0x16` | Outputs follow the enable pin only. OPERATION is ignored |
+| WRITE_PROTECT | `0x00` | Writes are open |
+| Page 0, DDR | 1480 mV, 0.3 A with clocks held | |
+| Page 1, core | 1060 mV, about 9.5 A with clocks held | about 10 W with no compute |
+| Core undervoltage trip | 800 mV | Latches the output off until the enable pin cycles (datasheet) |
+
+The core target was lowered live from 1060 to 860 mV in 20 mV steps and returned.
+[Steps](../../assets/data/physical-standby/core-voltage-steps.csv). Wall power fell from 23.5 to 19.0 W in matching steps, which
+is evidence of a real rail change independent of the regulator's own report. **Measured.**
+
+## Repeated cycles
+
+One cycle is: stop from live mining, reach standby, wait 20 s, start, get a pool-accepted share, wait 15 s.
+[Every completed cycle](../../assets/data/physical-standby/cycles.csv), [wall power of run C](../../assets/data/physical-standby/wall-power-20-cycles.csv).
+
+| Run | Cycles completed | End |
+|---|---|---|
+| A | 3 | Cycle 4 left standby correctly, then a race in the control program reported a fault and mining was not started |
+| B | 12 | Cycle 13: one regulator transaction was cut short with the clock line low. The retry restored 1060 mV, but the control program treated the latched communication flag as a fault |
+| C | 20 | Completed with no fault and no bus retry |
+
+In run C, stop to standby took 54 to 73 s and start to first accepted share 54 to 129 s. No share was rejected during the cycles.
+Wall power below 12 W averaged 10.0 W. After run C mining continued with 30 accepted and 1 rejected share in the first 16 minutes. All runs were in one Linux boot. **Measured.**
+
+The probable cause in run B is the G22 application rewriting the same port register, which can undo a line change (inferred). The driver used
+in run C reads back and repeats each line change. That repair is proven only in an offline test, because no transaction failed in run C.
+
+## Fans
+
+PWM output *n* drives tach input *n* for all four fans. Between 25 % and 100 % speed follows the command, up to about 5,000 RPM
+(assuming two tach pulses per revolution). Below 25 % all four stay between about 1,300 and 1,550 RPM, even with the PWM pin parked. When
+the command rises again they leave that floor between 25 % and 35 %.
+[Curve](../../assets/data/physical-standby/fan-curve.csv). The four fans use 4.2 W more at 100 % than at the floor. **Measured.**
+
+**Zero RPM was not reached.** The floor is probably set inside the fans (inferred). Stopping them needs their supply switched,
+and no switch that Linux controls has been found (open).
+
+## Sensor code
+
+The G22 reports two packed decimal sensor codes every 14.7 s. They read 1680 to 1690 while hashing and about 1200 after cooling. They
+have no established conversion to degrees. Software that reads the packed digits as a binary number shows values
+such as "57 °C" that are not temperatures.
+
+## Open
+
+- Whether the G22 survives losing the core rail. If not, only a power cycle recovers the board. No rail was switched off.
+- What makes up the remaining 9.9 W.
+- Temperature while the G22 is in reset. After 100 s in that state the sensor code was unchanged.

@@ -43,6 +43,7 @@ Nano Labs identifies the G1 Mini accelerator family as Cuckoo 1.0 and describes 
 - [Hash board](docs/hardware/hash-board.md)
 - [G22 package and memory topology](docs/hardware/asic-package-and-memory.md)
 - [Power delivery](docs/hardware/power-delivery.md)
+- [Stopping compute, regulator access, fans and standby power](docs/hardware/physical-standby.md)
 - [Connectors and headers](docs/hardware/connectors-and-headers.md)
 - [Bill of materials](docs/hardware/bill-of-materials.md)
 
