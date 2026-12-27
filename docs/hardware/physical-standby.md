@@ -39,7 +39,7 @@ application build. The hold outlasted that time in this session. **Measured.**
 
 ## Regulator
 
-All reads below were acknowledged and passed the PMBus checksum. [Full table](../../assets/data/physical-standby/regulator-registers.csv).
+All reads below were acknowledged and passed the PMBus checksum. [Full table](../appendices/physical-standby-data.md#regulator-registers).
 
 | Item | Value | Meaning |
 |---|---|---|
@@ -51,13 +51,13 @@ All reads below were acknowledged and passed the PMBus checksum. [Full table](..
 | Core undervoltage trip | 800 mV | Latches the output off until the enable pin cycles (datasheet) |
 
 The core target was lowered live from 1060 to 860 mV in 20 mV steps and returned.
-[Steps](../../assets/data/physical-standby/core-voltage-steps.csv). Wall power fell from 23.5 to 19.0 W in matching steps, which
+[Steps](../appendices/physical-standby-data.md#core-voltage-steps). Wall power fell from 23.5 to 19.0 W in matching steps, which
 is evidence of a real rail change independent of the regulator's own report. **Measured.**
 
 ## Repeated cycles
 
 One cycle is: stop from live mining, reach standby, wait 20 s, start, get a pool-accepted share, wait 15 s.
-[Every completed cycle](../../assets/data/physical-standby/cycles.csv), [wall power of run C](../../assets/data/physical-standby/wall-power-20-cycles.csv).
+[Every completed cycle](../appendices/physical-standby-data.md#standby-cycles).
 
 | Run | Cycles completed | End |
 |---|---|---|
@@ -69,14 +69,15 @@ In run C, stop to standby took 54 to 73 s and start to first accepted share 54 t
 Wall power below 12 W averaged 10.0 W. After run C mining continued with 30 accepted and 1 rejected share in the first 16 minutes. All runs were in one Linux boot. **Measured.**
 
 The probable cause in run B is the G22 application rewriting the same port register, which can undo a line change (inferred). The driver used
-in run C reads back and repeats each line change. That repair is proven only in an offline test, because no transaction failed in run C.
+in run C reads back and repeats each line change. That repair is proven only in an offline test. No whole
+transaction failed in run C, and repeated line writes were not logged, so it is unknown whether the repair acted.
 
 ## Fans
 
 PWM output *n* drives tach input *n* for all four fans. Between 25 % and 100 % speed follows the command, up to about 5,000 RPM
 (assuming two tach pulses per revolution). Below 25 % all four stay between about 1,300 and 1,550 RPM, even with the PWM pin parked. When
 the command rises again they leave that floor between 25 % and 35 %.
-[Curve](../../assets/data/physical-standby/fan-curve.csv). The four fans use 4.2 W more at 100 % than at the floor. **Measured.**
+[Curve](../appendices/physical-standby-data.md#fan-curve). The four fans use 4.2 W more at 100 % than at the floor. **Measured.**
 
 **Zero RPM was not reached.** The floor is probably set inside the fans (inferred). Stopping them needs their supply switched,
 and no switch that Linux controls has been found (open).
