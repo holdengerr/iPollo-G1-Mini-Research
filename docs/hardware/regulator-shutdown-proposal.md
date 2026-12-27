@@ -49,7 +49,11 @@ processor kept its tick rate with the core at 860 mV (measured), which fits eith
 | Linux to the regulator bus | None found. Only the G22 pair crosses |
 | **`QM1`, an NPN transistor (`1AM`) between G22 traces and the regulator side** | **New candidate.** `RM41` leads to it from the G22 side, and three traces with `RX49` and `RX50` run on toward the regulator header (photo). It could be an inverting enable driver, but also an alert or power-good stage. Endpoint not followed |
 | Header `CON1`: `SDA`, `SCL`, `SALRT`, `EN0`, `EN1`, `GND` | Reaches the regulator without the G22. Bench tool only, needs the case open |
+| Control board header `PWR_SCL`, `PWR_SDA`, `GND` | **New.** Its name suggests an I2C link to a controllable 12 V supply (photo). If this unit's external 12 V supply has no such connection, it cannot help. What is connected, and which H3 bus it uses, is open |
+| Control board `EN1` to `EN3`, `PLUG1` to `PLUG3` | One enable and one presence signal per hash board connector (photo). `EN1` ends at the carrier's `NC` contact, so it switches nothing here |
 | Removing 12 V | Restores everything |
+
+![Signal labels on the control board's solder side](../../assets/crops/host-board-signal-labels.jpg)
 
 If `QM1` does drive the enables, a G22 pin going high would switch them off, and a G22 that loses power would let them come back. That
 would be a switch with built-in recovery and no regulator setting to change. No firmware use of it was found: G22 port pin 0 is released at startup and its
@@ -103,7 +107,7 @@ Core off with DDR still on is not, so single outputs come later, if at all.
 
 **Known departure:** `ON_OFF_CONFIG` has to be written with the outputs on, because switching them off first is the thing being tested. Step 1 exists to check that this alone is harmless.
 
-**Needed first:** a both-outputs mode in the attended test program, checked against stand-ins. A person beside the miner who can remove 12 V. About 30 minutes.
+**Needed first:** the attended test program now has a both-outputs mode, which passes against a stand-in regulator only. Still needed: a person beside the miner who can remove 12 V. About 30 minutes.
 
 **What it decides:** if the G22 survives, rail shutdown can become a deeper standby state. If it does not, the present 9.9 W state is the lowest one with
 software recovery, unless `QM1` turns out to control the enables.

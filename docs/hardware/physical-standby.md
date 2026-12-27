@@ -89,6 +89,8 @@ the same label as its 12 V input connector (photo). The eight transistors beside
 signals, and no power switch is visible. So the fans have 12 V whenever the unit does, and they keep their own minimum speed when PWM is parked
 (speed floor measured, cause inferred). Stopping them would need a hardware change.
 
+![Fan connectors and 12 V input on the control board's solder side: every fan supply pin is labelled DC_IN](../../assets/crops/host-board-fan-supply-labels.jpg)
+
 ## Automatic guard
 
 A service on the miner stops the ASIC when nothing is in charge of it. It uses no Shelly, no other computer and no network.
