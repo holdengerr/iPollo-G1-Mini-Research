@@ -102,6 +102,8 @@ If the die was between those two and the reconstructed scale is right, hashing a
 | Test | Result |
 |---|---|
 | 45 minutes in standby | 9.98 W mean, 9.9 to 10.5 W, no drift, fans 1,325 to 1,400 RPM, no fan fault. Accepted share 80 s after the start command |
+| Reboot from mining | Mining and guard returned unaided, accepted share 78 s after boot, one run. 22 to 26 W while Linux was down |
+| Reboot with standby chosen for power-on | Standby 81 s after boot, miner never started, 9.65 W mean, one run |
 | Direct restart, compute held and handed back at 1060 mV | Accepted share after 48 s, one run |
 | Mining service stopped with the ASIC still running | The guard service held the clocks 66 s later and reached standby after 145 s, one run |
 
