@@ -63,14 +63,14 @@ One cycle is: stop from live mining, reach standby, wait 20 s, start, get a pool
 |---|---|---|
 | A | 3 | Cycle 4 left standby correctly, then a race in the control program reported a fault and mining was not started |
 | B | 12 | Cycle 13: one regulator transaction was cut short with the clock line low. The retry restored 1060 mV, but the control program treated the latched communication flag as a fault |
-| C | 20 | Completed with no fault and no bus retry |
+| C | 20 | Completed with no fault. The log shows no repeated read and no repeated voltage restore. Repeated voltage writes and repeated line writes were not logged |
 
 In run C, stop to standby took 54 to 73 s and start to first accepted share 54 to 129 s. No share was rejected during the cycles.
 Wall power below 12 W averaged 10.0 W. After run C mining continued with 30 accepted and 1 rejected share in the first 16 minutes. All runs were in one Linux boot. **Measured.**
 
 The probable cause in run B is the G22 application rewriting the same port register, which can undo a line change (inferred). The driver used
-in run C reads back and repeats each line change. That repair is proven only in an offline test. No whole
-transaction failed in run C, and repeated line writes were not logged, so it is unknown whether the repair acted.
+in run C reads back and repeats each line change. That repair is proven only in an offline test. Run C did not log
+repeated line writes or repeated voltage writes, so it is unknown whether any occurred.
 
 ## Fans
 
