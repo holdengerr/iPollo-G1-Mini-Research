@@ -19,7 +19,7 @@ Labels: **measured** (computed from saved hardware data), **code** (read from fa
 | 2 | Use the graph counter as the score for every other test | read `0x41000040`, `0x41000044` | Results in minutes, not hours | High |
 | 3 | Lower the second clock at fixed DDR clock | `0x40000120` | Same graph rate, lower wall power | Medium |
 | 4 | Reset sooner when the hang is at step 13 | factory-style watchdog | +0.8 to 0.9 % | High for the cause, medium for the gain |
-| 5 | Find where one in six expected proofs goes | READY events against graph count | Up to +19 % if all recoverable | Loss is measured, cause open |
+| 5 | Find where one in six expected proofs goes | Replay known missed graphs, then full event counts | +19 % is the ceiling. Only about +2 % is directly observed as host or pool loss | Loss is measured, most of the cause open |
 | 6 | Reduce the hang rate itself | DDR clock and voltage targets | At most about +3 % | Medium |
 | 7 | Change the trimming settings | `0x4100001c`, `0x41000020` | Unknown, could trade speed for proofs | Low |
 | 8 | Change A/B timing words | `0x4010xxxx`, `0x4110xxxx` | Unknown | Low, do not test yet |
@@ -109,7 +109,7 @@ Healthy graphs almost never stay at step 13 for 0.3 s. Resetting there after thr
 
 On average one graph in 42 holds a valid proof. Across 19 runs that predicts 1,874 proofs, and 1,574 shares were accepted: **84 ± 2 %**. Rejected shares are too few to explain it (2 against 468 accepted in the 4-hour run).
 
-Candidates are damaged result frames on the serial link, proofs dropped at job changes, and proofs the chip itself misses. Count three things over the same hour: READY events in the G22, valid frames at the host, accepted shares. The step with the drop is the cause.
+**Updated December 27.** See [where the missing proofs go](graph-normalized-proof-yield.md). The host and pool account for about 1.6 points. The rest is lost before a valid frame reaches the host, at a steady rate that also appears in June. Re-solving saved work shows that the chip or its controller does miss proofs. The best next step is to replay those missed graphs on the chip.
 
 ### 6. Hang rate
 
@@ -184,7 +184,7 @@ No patent, register manual or memory interface document for the G22 was found.
 
 - Whether the second clock drives compute, and how far it can drop.
 - Why step 13 hangs.
-- Where the missing 16 % of proofs go.
+- Why about 14 % of expected proofs never reach the host. See [where the missing proofs go](graph-normalized-proof-yield.md).
 - What `0x33000000` and the loader's `0x40000080 = 0x64313` divide.
 - The physical meaning of the A/B positions.
 

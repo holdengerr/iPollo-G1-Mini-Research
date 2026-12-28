@@ -73,6 +73,7 @@ Nano Labs identifies the G1 Mini accelerator family as Cuckoo 1.0 and describes 
 - [Custom proof-delivery ledger](docs/reverse-engineering/custom-proof-delivery-ledger.md)
 - [Same-height job and submission replies](docs/reverse-engineering/same-height-job-replies.md)
 - [Performance controls and ranked tests](docs/reverse-engineering/g22-performance-controls.md)
+- [Where the missing 16 % of proofs go](docs/reverse-engineering/graph-normalized-proof-yield.md)
 - [Open questions](docs/reverse-engineering/open-questions.md)
 
 ## Appendices
