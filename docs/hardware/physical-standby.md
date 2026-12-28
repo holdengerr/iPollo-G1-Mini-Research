@@ -160,8 +160,10 @@ If the die was between those two and the reconstructed scale is right, hashing a
 | Reboot with standby chosen for power-on | Standby 81 s after boot, miner never started, 9.65 W mean, one run |
 | Direct restart, compute held and handed back at 1060 mV | Accepted share after 48 s, one run |
 | Mining service stopped with the ASIC still running | The guard service held the clocks 66 s later and reached standby after 145 s, one run |
+| Stop, start and restart through the web API | Standby, then accepted shares after 43 s (start) and 48 s (restart), one run each |
+| ASIC handed to a stand-in program | Both clocks held and about 24 W throughout, original miner absent at each check, then taken back and mining resumed. The stand-in never ran the ASIC, one run |
 
-The tests in this table ran with retry logging in place: 101 regulator transactions, no retries and no repeated line writes.
+Except for the last two rows, the tests in this table ran with retry logging in place: 101 regulator transactions, no retries and no repeated line writes.
 
 ## Open
 
