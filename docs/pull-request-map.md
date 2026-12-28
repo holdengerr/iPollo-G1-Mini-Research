@@ -4,6 +4,7 @@ What happened to every pull request, as of December 28, 2026. Merged means that 
 
 | Pull request | Subject | Result |
 |---|---|---|
+| [45](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/45) | Organise the research and correct outdated statements | Merged |
 | [44](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/44) | Integrate reader timing and operating point research | Merged |
 | [43](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/43) | Compare G1 Mini operating points and list the missing energy data | In `main` through 44 |
 | [42](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/42) | Measure native host proof delivery and graph windows on the installed G22 | Merged |
