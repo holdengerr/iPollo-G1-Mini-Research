@@ -49,3 +49,22 @@ The cumulative word advanced 368 in 228.1795 s of valid intervals (99.21% covera
 Estimated active power was 100.91 W (6.447 Wh, alignment span 0.560 s excluding meter latency), yielding 93.91 difficulty/h and 931 difficulty/kWh. Multiple low wall readings occurred. Around the 62.1 W sample the cumulative word continued through 126, 127 and 129. These readings alone cannot identify a recovery. Six accepts provide no evidence of a performance improvement against a matched control.
 
 The wrapper deadline preceded host completion by about 30 ms. The fallback stop and service stop contended, with one busy return. Clock inhibition was confirmed within 3.1 s of host completion, followed by monitored cooldown, G22 reset and original-owner standby. Separate normal completion from the hard cutoff in subsequent runs. Preserve a single stop owner and verify inhibition even on a busy return.
+
+## Original Lua startup on the same boot
+
+R18 used the original owner with the installed Lua application (SHA-256 5908f0639cdc238981d08419ae08f1957d96ba04cf6c380143aa72753941efca). A launch hook confirmed reuse of the sole live tach reader, which ignored SIGTERM. The original service inherited a temporary 100 percent fan floor. The first statistics cache stayed at zero jobs. Fifteen hardware samples showed no cumulative production. The controller stopped when the cache reached age 21 s. Clock inhibition was stamped 4.46 s after the request, followed by supervised standby.
+
+A read-only check found no /usr/bin/cgminer-api and no running cgminer. The pool output file had a modification time three seconds after the initial cache and contained two sets of job fields. That does not prove when Lua parsed a valid assignment. In the exact installed source, capture_stock_sensors (lines 175-194) attempts the absent utility ten times and sleeps two seconds after every failure. It runs after obtaining the initial job and before the second startup cache write and UART open (lines 1556-1580). This introduces 20 s of requested sleeps on that path. Separate startup latency from active throughput. Service state alone cannot identify first productive work. The ARM host has no dependency on this legacy snapshot.
+
+The stock cache age during this pre-work interval is distinct from thermal age. Qualification uses live guard state, a reloading G22 sensor countdown, valid raw codes and fresh individual tach readings. Do not extend active sensor deadlines to accommodate startup.
+
+### Wake to first work
+
+| Same Linux boot | Service start request (uptime s) | Start returned | First work evidence | Elapsed | Estimated wall energy |
+|---|---:|---:|---:|---:|---:|
+| R12 native | 21208.06 | 21232.99 | 21233.548 dispatch | 25.49 s | 0.158 Wh |
+| R19 Lua | 22848.99 | 22871.42 | 22895.71 positive jobs cache | 46.72 s | 0.297 Wh |
+
+Lua still published zero jobs at 22894.45. The guard sampled idle at 22892 and had not refreshed by the positive cache. The operator stopped at 22895.79 and clock inhibition was stamped at 22900.2. A brief 103.9 W peak was observed. No sustained measurement follows from R19.
+
+The native timestamp is local dispatch and Lua is observed publication. Neither is a timestamp of the first completed graph. Wall estimates use the same paired-sample integration as active energy. This single pair shows a roughly 21 s difference to first work evidence. It includes different host startup paths and pool latency. It does not isolate the contribution of the absent utility or demonstrate a steady-state gain.
