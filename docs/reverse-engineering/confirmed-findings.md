@@ -1,56 +1,60 @@
-# Confirmed Findings
+# Confirmed findings
 
-This page collects the highest-confidence results only.
+The strongest results, with how each is known. The words in the last column are defined under [evidence words](methodology.md#evidence-words). Everything measured was measured on **one G1 Mini**. Other units and board revisions may differ.
 
 ## Hardware
 
-- The host board uses an **Allwinner H3** SoC.
-- The host board uses external **DDR3 DRAM**.
-- The host board boots from **16 MB SPI NOR** flash.
-- The board exposes Linux-visible LEDs for `green:pwr` and `red:status`.
+| Finding | Evidence |
+|---|---|
+| Controller board: Allwinner H3, 256 MB DDR3, 16 MB SPI flash. [Host board](../hardware/host-board.md) | DIRECTLY OBSERVED |
+| Hash board: one package marked G22, ISL68127 regulator controller, small EEPROM and flash. [Hash board](../hardware/hash-board.md) | DIRECTLY OBSERVED |
+| The regulator identifies itself as ISL68127 and accepts live voltage changes. [Regulator](../hardware/physical-standby.md#regulator) | MEASURED |
+| PWM output 1, 2, 3 or 4 drives the fan read by speed input 1, 2, 3 or 4. The lowest speed is about 1,300 to 1,550 RPM and PWM alone cannot stop them. [Fans](../hardware/physical-standby.md#fans) | MEASURED |
 
-## Stock software
+## Link and G22 controller
 
-- The device runs an OpenWrt-derived Linux environment.
-- Stock userspace includes `cgminer`, `cgminer-api`, and `cgminer-monitor`.
-- Stock Linux exposes MTD partitions, serial ports, and I2C buses.
+| Finding | Evidence |
+|---|---|
+| Work and results use a serial link at 4,000,000 baud, 8N1, with frame types 0 to 5. [Protocol](../protocols/uart-protocol.md) | DIRECTLY OBSERVED |
+| Linux can read and write G22 memory and registers over I2C while mining runs. [Access](../hardware/physical-standby.md#linux-can-reach-g22-memory-and-registers-while-the-application-runs) | MEASURED |
+| The G22 has a RISC-V controller that runs replaceable firmware. Project-written code has run on it, exchanged data with Linux and started the engine. [First runs](async-two-work-first-run.md) | MEASURED |
+| The factory firmware adjusts its own clock from the number of recent resets. [Controller firmware](../firmware/mcu-firmware.md) | RECONSTRUCTED FROM FIRMWARE |
 
-## UART protocol
+## Mining engine
 
-- The mining link runs at **4,000,000 baud 8N1**.
-- Observed frame types are `0x00` through `0x05` as documented in the protocol pages.
-- Stock `cgminer` sends `0x05` ACK/NACK in response to `cmd04` result-frame CRC decisions.
+| Finding | Evidence |
+|---|---|
+| Work is written to registers, started with one write, and returned as a nonce and a 42-edge proof. [Architecture](asic-architecture.md) | RECONSTRUCTED FROM FIRMWARE, and used successfully by project code |
+| Register `0x41000040` counts finished graphs. `0x41000044` holds the count of the last 120 seconds. [Counters](g22-performance-controls.md#2-graph-counter-as-the-score) | MEASURED |
+| `0x41000030` is a step code. Hangs happen at step 13, about 1.5 times a minute at the installed setting. Only a gate reset clears them. [Hangs](g22-performance-controls.md) | MEASURED, with the step's purpose UNKNOWN |
+| Setup writes to 16 paired register positions. | RECONSTRUCTED FROM FIRMWARE. What they are physically is UNKNOWN. They are **not** shown to be memory channels or engines |
 
-## MCU and power control
+## Mining results
 
-- MCU firmware writes regulator targets through register `0x21`.
-- MCU firmware reads voltage through register `0x8b`.
-- Probe firmware confirmed current and power reads through `0x8c` and `0x96`.
-- The MCU firmware contains an autonomous up/hold/down frequency adjustment loop based on runtime reset behavior.
+| Finding | Evidence |
+|---|---|
+| Stage E: project code started the engine and returned one proof for one known job. A separate checker accepted it. [Details](async-known-vector-proof.md) | INDEPENDENTLY VERIFIED |
+| Hybrid hour, December 4: 149 jobs, 57 valid proofs, 37 accepted shares. The factory startup ran first. [Details](one-hour-asic-work-result.md) | MEASURED, INDEPENDENTLY VERIFIED |
+| Native ARM program with the installed G22 firmware, December 27: four accepted proofs for four different jobs in 182 seconds. [Details](../hardware/native-arm-delivery.md#later-sessions) | MEASURED, INDEPENDENTLY VERIFIED |
+| The installed setting gives 1.665 ± 0.002 graphs per second, at about 102 W. [Operating points](operating-points.md) | MEASURED |
+| About 84 % of the expected proofs become accepted shares. [Where the rest go](graph-normalized-proof-yield.md) | MEASURED in the July runs. The cause is only partly known |
+| Some valid proofs were never returned. Solving saved work again on a graphics card found them. [Details](graph-normalized-proof-yield.md) | INDEPENDENTLY VERIFIED |
 
-## ASIC controller and execution
+## Power
 
-- Stock G-2.54 MCU instructions configure 16 paired **logical register positions** during A4 setup. Their physical meaning and active resource count are unverified.
-- The firmware stages 64 work words, writes the global RUN register, waits on a result-ready bit, and reads two nonce words plus 42 proof words. See the [ASIC architecture](asic-architecture.md) and [register atlas](asic-register-atlas.md).
-- In one controlled Stage E hardware run, the custom A4-phase path returned a complete 186-byte result that an independent Cuckatoo32 verifier accepted for the exact submitted work. The earlier stock-compatible startup still ran; this does not establish a cold ASIC boot or individual bus-cycle capture.
-- In a later distinct live-work diagnostic, independent witnesses established that the custom MCU's ASIC RUN store returned, then its software reported `FULL_WORK_RUN_FAILED` before any proof frame. This does not identify the ASIC failure mode or establish accepted custom mining.
-- An A4-only control using custom MCU code sent no work or ASIC RUN: its host-readable phase marker advanced through +8 seconds but the original loader-CRC word reappeared by +12 seconds. A separate A4-only candidate that serviced timer 3 in the stock instruction order retained advancing custom markers at +12, +16, +20 and +24 seconds. The +24-second marker recorded 35 accepted timer-service events. This establishes that ASIC work launch is unnecessary for the earlier loss of custom marker visibility and supports a causal role for the timer-service **sequence** in retaining custom execution. It does not identify the electrical role of the toggled control bit, prove a watchdog reset, or establish a working continuous miner.
-- In a first timer-serviced asynchronous run, the custom MCU accepted two distinct live pool work frames in one session. Each produced a CRC-valid sensor-status frame and positive work-acceptance frame after the custom staging/RUN path. No proof or pool submission was observed before the candidate's intentional 64-event timer limit parked it. This demonstrates work replacement across two distinct challenges, **not** sustained or accepted custom mining. See the [two-work run](async-two-work-first-run.md).
-- A later asynchronous image accepted eight distinct live pool work frames during a 180-second host window and reported changed values from the stock-used progress word on some work, but emitted no captured CMD04 in that window. The *same* image then returned a full 186-byte CMD04 for the earlier proof-positive Stage E work frame in a separate pool-free control. An independent verifier accepted its 42-edge cycle for the exact work and returned nonce, and a host-readable ARM2 witness confirmed ACK consumption. This reproduces the known work/result path under the asynchronous runtime; it does **not** establish a proof for a new challenge or a pool-accepted custom share. See the [asynchronous proof control](async-known-vector-proof.md).
-- A subsequent lane-1 run using that same asynchronous MCU image processed eight distinct live pool work frames. Generation 3 produced a mathematically valid 42-edge proof for a new challenge and returned nonce; the custom host ACKed and submitted it, and the captured pool response accepted request ID 1000 at difficulty 1. This is the first pool-accepted share observed from the custom host/MCU path. One accepted share over a bounded three-minute run does not establish sustained performance or a lane advantage. See the [accepted-share experiment](first-custom-pool-accepted-share.md).
-- In a later bounded ten-minute lane-1 run, the custom v7 MCU reported flat-progress rescue on six work generations and returned 14 independently valid, uniquely attributed proofs. The host ACKed all 14, submitted seven current-work proofs from distinct generations, and captured seven difficulty-1 pool acceptances with no rejects. Seven valid proofs were quarantined under the host's work-age policy. Two preceding v6 ten-minute runs at 12- and 20-second dwell captured no proof. Different live challenges and missing same-generation rescue/proof witness pairs prevent a per-proof causal claim. The stock-compatible startup prefix remains a dependency. See the [bounded rescue results](sustained-custom-rescue-results.md).
-- A subsequent ten-minute run with the same v7 MCU and a host policy permitting eligible prior-generation proofs captured ten difficulty-1 pool acceptances, all from work active when its proof arrived. Three older valid proofs remained ineligible by height or age. Thus the policy change has no measured accepted-work benefit; the differing share count cannot be attributed to it. Same-generation rescued-state observations preceded accepted proof ACKs in three cases, establishing temporal order without proving rescue necessity. See the [bounded rescue results](sustained-custom-rescue-results.md).
-- A later one-hour hybrid run dispatched 149 distinct live work frames and returned 57 full proof frames. Independent checks found each proof valid for exactly one saved work generation and its returned nonce. The host ACKed all 57 and captured 37 difficulty-1 pool acceptances, with no rejects; 20 other valid proofs were quarantined before submission. This establishes sustained work/result behavior in the **stock-startup-assisted** fixture, not a source-owned cold boot or a measured efficiency gain. See the [one-hour observation](one-hour-asic-work-result.md).
-- A separate 20-minute hybrid continuation test kept ASIC result polling active after ACK on the same committed work. Independent checks found a distinct, valid second proof on each of three committed work generations after a first exact ACK, confirming the continuing result path operated. Across 49 committed work frames it returned 15 exact-work proof/ACK pairs and 13 accepted difficulty-1 pool responses, about 0.650 accepts/minute. This did **not** demonstrate a material rate gain over the prior custom hour (0.617/minute) and remains below the historical stock A1 checkpoint's accepted-share count rate. An internal watchdog restrobe is not excluded. The original stock service was restored and verified. See the [continuation screen](continuation-after-ack-screen.md).
-- Nano Labs identifies the G1 Mini's accelerator family as Cuckoo 1.0 and describes a proprietary high-bandwidth memory design. This is a **manufacturer statement**, not a measured Mini memory geometry. [Nano Labs Form 20-F](https://ir.nano.cn/static-files/fbb27964-5eda-4a74-b2a2-b21bf528042a#page=62).
+| Finding | Evidence |
+|---|---|
+| Stopping the mining program does **not** stop the engine. It drew about 100 W for half an hour. [Details](../hardware/physical-standby.md#stopping-the-mining-program-does-not-stop-the-asic) | MEASURED |
+| Computing can be stopped on command from Linux, and mining resumes without a reboot. [Method](../hardware/physical-standby.md) | MEASURED |
+| Standby draws about 9.93 W. 100 of 100 cycles completed. [Cycles](../hardware/physical-standby.md#100-cycle-run) | MEASURED |
+| A service on the miner stopped an engine that no program was supervising. [Guard](../hardware/physical-standby.md#automatic-guard) | MEASURED once |
 
-## Current continuous-pipeline qualification (December 10, 2026)
+## Not established
 
-The physical Stage E result remains **one** independently verified ASIC-produced nonce and 42-edge proof for one pinned work frame under a custom A4-phase initializer. It reused the earlier Stage D work, and stock-compatible G22 startup ran before the custom handoff. See the [ASIC architecture evidence](asic-architecture.md) and [source-evidence register](../appendices/source-evidence.md). Later hybrid runs did produce distinct-work proofs and pool-accepted shares: the [one-hour observation](one-hour-asic-work-result.md) captured 37 accepted difficulty-1 units over 3,600.09 seconds (0.617/minute). Those observations belong to the earlier stock-startup-assisted hybrid fixture.
+- Continuous mining with only project-written code on **both** chips. The native program above used G22 firmware derived from the factory image.
+- Any setting that beats the installed one, or any gain from the native program.
+- A real temperature in degrees for the G22.
+- Protection that works if Linux hangs.
+- Switching off a regulator output, and recovering from it.
 
-The newer [long-run MCU ACK-marker source](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/21) and [paired host source](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/22) have passed offline source and synthetic multi-work checks. A [versioned host successor](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/24) adds an aggregate limit for retained stale pool reply lines and a startup hold for reused per-ID reply files. In a local 20-distinct-work regression, that host reached the final ARM(21) and settled its fake ledger; two archived, mathematically valid proof vectors were checked against their exact work through a fake MCU, UART and pool. The other 18 works were synthetic and supplied no asserted proof. The fake-pool replies are **not** production pool acceptances. No live accepted-work rate, throughput improvement or wall-power result has been measured for the current PR21/PR24 source pairing.
-
-The [four-file loader snapshot](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/28) and [ARM file-cap helper](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/29) are experimental source additions. The helper fixes the inert Short20 wrapper's previous cap-argument mismatch in local ARM/QEMU tests; an offline archive with the helper still exits before device access. Short20 remains held on run-wide storage and boot/owner/off-device custody, target behavior and recovery. Neither source addition demonstrates a physical load or retires stock-compatible early startup. A fully custom continuous miner, current-pair sustained pool acceptance and measured operating efficiency remain unestablished.
-
-A separate Short20 loader-open review found a deterministic **offline** record-size failure in the inherited inert wrapper: its full four-file-open JSON is 486 bytes with a five-digit loader PID, while the native critical journal's 512-byte slot and 96-byte header allow at most 416 payload bytes. The original `loader_open` critical write would therefore reject that receipt. A separately versioned compact successor retains the full JSON comparison in bulk and writes a 152-byte critical line containing the boot ID, loader PID, full-receipt byte count and SHA-256. An independent test built the actual native journal code and read back that compact record; mismatch and post-write mutation controls stopped as designed. The corrected wrapper still exits **21** at its first inert HOLD. No target execution, physical loader-open receipt, accepted-work gain or storage admission follows from this offline repair. See the local `outputs/parallel-engineering/short20-loader-open-compact-next-v1/` package and `short20-loader-open-compact-review-v1/` independent review for exact source and archive pins.
-
+[Open questions](open-questions.md) · [How custom mining developed](custom-mining-history.md)

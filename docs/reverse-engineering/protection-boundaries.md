@@ -1,5 +1,7 @@
 # G1 Mini protection and recovery boundaries
 
+> **Update, December 27.** Several gaps on this page have since been closed on one unit. Linux can hold both ASIC clocks and confirm it. The regulator settings have been read (`ON_OFF_CONFIG` is `0x16`). A guard service stopped an unsupervised ASIC by itself. See [stopping compute](../hardware/physical-standby.md). Still true: **nothing is known to stop the ASIC if Linux hangs.**
+
 **Stopping the host service does not establish that the ASIC is off.** In two checks during a stopped interval, no process held the mining UART. The four fans reported 4,475–4,600 RPM and the advancing rail cache reported 1,060 mV core. ASIC activity, instantaneous temperature and wall power remained unknown. In a separate recovery, the original service restarted and accepts rose from 3 to 7 over 49.63 seconds. That demonstrates recovery on one boot.
 
 ## Which responses remain available?

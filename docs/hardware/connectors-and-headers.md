@@ -18,6 +18,10 @@ This page records visible connectors and exposed debug points.
   - `DC_IN`
   - multiple `TP` test pads
 
+## Fan channels
+
+PWM output 1, 2, 3 or 4 controls the fan read by speed input 1, 2, 3 or 4. Every fan connector takes 12 V directly from the power input, so software cannot switch a fan off. The mapping is MEASURED on one unit. The supply is DIRECTLY OBSERVED on board labels. [Details](physical-standby.md#fans)
+
 ## Linux-visible interfaces
 
 On the stock software side, the platform exposes:

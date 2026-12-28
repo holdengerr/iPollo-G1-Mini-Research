@@ -1,44 +1,45 @@
 # Overview
 
-The iPollo G1 Mini is a small Grin-focused mining device built around a Linux-capable black host board and a separate green hash board driven over a high-speed UART link.
+The iPollo G1 Mini mines Grin with the Cuckatoo32 algorithm. It has two boards: a black controller board that runs Linux, and a green hash board with the mining chip.
 
-## Summary
+```mermaid
+flowchart LR
+  psu[12 V supply] --> ctl & hash
+  subgraph ctl[Controller board]
+    h3[Allwinner H3, Linux] --- mem[256 MB DDR3, 16 MB flash]
+    h3 --> fan[4 fan outputs]
+  end
+  subgraph hash[Hash board]
+    subgraph g22[G22 package]
+      mcu[RISC-V controller] <--> eng[Mining engine and graph memory]
+    end
+    mcu -->|private I2C| reg[ISL68127 regulator]
+    reg -->|core and memory voltage| g22
+  end
+  h3 <-->|serial, 4 Mbaud: work and results| mcu
+  h3 -->|I2C: load firmware, read registers| mcu
+```
 
-**Confirmed**
+The drawing shows roles, not chip layout. How many dies, engines or memory channels are in the package is UNKNOWN.
 
-- The controller board uses an **Allwinner H3** SoC.
-- The controller board uses external **DDR3 DRAM** and **SPI NOR flash**.
-- The host-to-mining path uses a **4,000,000 baud 8N1 UART**.
-- The stock system is OpenWrt-based and uses `cgminer` plus an external MCU firmware path.
-- Stock software exposes LEDs, serial ports, SPI NOR MTD partitions, and I2C buses.
+## How it mines
 
-**Inferred**
+1. Linux gets a job from the pool and sends it to the G22 in a 260-byte frame.
+2. The controller writes the job to the engine's registers and starts it.
+3. The engine searches one graph after another, about 1.67 a second at the installed setting. About one graph in 42 holds a proof.
+4. The controller sends each proof back in a 186-byte frame. Linux checks it and submits it.
+5. If the engine hangs, the controller resets it. That happens about 1.5 times a minute.
 
-- The controller PCB appears to be based on a reusable H3 reference-style board adapted for this product family.
-- The mining-side board likely supports more than one regulator or board variant under a common firmware base.
+## Power states
 
-**Unknown**
+| State | At the wall |
+|---|---:|
+| Mining | about 102 W |
+| Clocks held, full fans | 23.4 W |
+| Standby | about 9.9 W |
 
-- Exact silicon revision and internal topology of the photographed G22 package
-- Whether all apparent board-to-board connector positions are populated in other variants
-- Full meaning of every UART result-frame field
-- Physical meaning of the 16 paired ASIC register positions; memory capacity, channel count and compute-engine count
+MEASURED on one unit. [Details](hardware/physical-standby.md)
 
-## Major subsystems
+## Read next
 
-- **Host board**: Allwinner H3 SoC, DDR3 DRAM, SPI NOR, Ethernet, stock OpenWrt userspace
-- **Mining-side logic**: separate MCU firmware and ASIC-side UART result/status behavior
-- **Power delivery**: external 12 V supply, onboard DC-DC stages, PMBus-like regulator control
-- **Protocol layer**: framed serial protocol with work, status, result, ACK/NACK, and algorithm-select traffic
-- **ASIC execution interface**: shared setup, 16 paired logical configuration positions, global work staging, RUN, progress, READY and a nonce plus 42-word proof output
-
-## Where to read next
-
-- [Host board](hardware/host-board.md)
-- [Power delivery](hardware/power-delivery.md)
-- [Stock software overview](firmware/stock-software-overview.md)
-- [UART protocol](protocols/uart-protocol.md)
-- [Confirmed findings](reverse-engineering/confirmed-findings.md)
-- [ASIC architecture and dataflow](reverse-engineering/asic-architecture.md)
-- [G22 package and memory topology](hardware/asic-package-and-memory.md)
-
+[Confirmed findings](reverse-engineering/confirmed-findings.md) · [Open questions](reverse-engineering/open-questions.md) · [All pages by subject](README.md)

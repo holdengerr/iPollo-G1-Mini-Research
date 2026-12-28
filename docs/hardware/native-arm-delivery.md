@@ -1,5 +1,29 @@
 # Native ARM delivery on the installed tuned G22
 
+**In short.** A native ARM program replaced the Lua miner in short, attended runs and earned pool-accepted shares. The best single proof of this is session R36: four accepted proofs for four different jobs in 182 seconds. The G22 kept its installed firmware, which is derived from the factory image. No speed or efficiency gain has been shown.
+
+## Later sessions
+
+All on one miner at the installed setting (2100 MHz DDR, 1060 mV core). Every accepted proof was checked again from the saved record. No session had a rejected share or a damaged frame. MEASURED.
+
+| Session | Seconds | Jobs sent | Accepted | What it was for |
+|---|---:|---:|---:|---|
+| R24 | 122.3 | 6 | 3 | Sampled progress |
+| R30 | 122.7 | 6 | 6 | Job replacement timing |
+| R31b | 121.8 | 5 | 5, on 3 jobs | Control run |
+| R32 | 122.4 | 6 | 3 | Watchdog and governor timing |
+| **R36** | 182.4 | 9 | **4, on 4 jobs** | Different jobs in one session. About 101 W and 779 accepted difficulty per kWh |
+| R44C | 181.9 | 9 | 6, on 4 jobs | First run that records every job. Five jobs gave no accepted proof |
+| R45C | about 30 before the test | 3 | 4, on 1 job | Loss of supervision, below |
+
+These runs earned 3 to 6 shares each, which is far too few to compare speed or efficiency between them.
+
+**Loss of supervision (R45C, December 28).** The operator stopped renewing a time-limited permission while the engine was mining. The miner itself noticed after 15 seconds and asked for a stop, and the clocks were confirmed held 2.65 seconds later. Wall power fell to 24 W and the miner reached standby. This needs a working Linux. It says nothing about a hung Linux or a stuck G22. MEASURED once.
+
+The rest of this page is the detailed record of sessions R9 to R22.
+
+## First sessions
+
 The [experimental native host](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/60) replaced the Lua miner temporarily via the S29 owner interface. All runs used the installed tuned image, original frequency and voltage configuration, and full monitored cooling on one Linux boot. Restoration ended in supervised standby under the original owner. The MCU is still the installed firmware. These short runs test functionality and instrumentation.
 
 | Run | First dispatch to exit (s) | Dispatches | Verified and accepted | Distinct accepted headers | Accepted difficulty/h | Mean W | Estimated Wh |

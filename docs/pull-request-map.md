@@ -1,57 +1,51 @@
 # Pull request map
 
-Snapshot against [efda739](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/efda739a3cef78c9f4e4869d407dc039ebc3c7d4). Open branches are proposals. A merge records source integration only. The file count compares each head to its common ancestor with this snapshot. Follow the commit link for frozen content.
+What happened to every pull request, as of December 28, 2026. Merged means that the text was accepted. The pages themselves say how strong the evidence is.
 
-| PR | State | Scope | Head | Files |
-|---|---|---|---|---:|
-| [#43](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/43) | open | Compare G1 Mini operating points and list the missing energy data | [db75f700](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/db75f7003f2df002e11b6c88123d9f8d1b20fb5f) | 2 |
-| [#42](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/42) | open | Measure native host proof delivery and graph windows on the installed G22 | [b58bcbc4](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/b58bcbc49dba920133fd25c6fd334873018fe787) | 1 |
-| [#41](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/41) | open | G22 performance controls: hang step, clock response, counters and ranked tests | [5ce95f8c](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/5ce95f8c5d049324cb846c9f9a1a1943f6a52e76) | 4 |
-| [#40](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/40) | open | Measure tuned G22 status updates with both ASIC clocks held | [6a24bc2d](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/6a24bc2d74792c4b63d187e1e48ad79a315ae347) | 1 |
-| [#39](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/39) | open | Document measured compute stop, regulator, fan and standby behaviour | [f13345d4](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/f13345d440d687ae3ec41e360eadb6a72e2baad7) | 9 |
-| [#38](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/38) | open | Document stock UART status gaps, G22 sensor conversion and power telemetry | [fc12a269](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/fc12a269e71e8184daa711befa4e845d4f4ddd4a) | 7 |
-| [#37](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/37) | open | Measure G1 Mini SD boot, settled 14.70 W cooling baseline and G22 issue history | [36332847](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/36332847900e7b7295de8a6f9dbb15c7ae26677f) | 34 |
-| [#36](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/36) | open | Verify all four onboard PWM device routes on the physical G1 Mini | [236745da](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/236745da9ac49d2d798e46578b4afeb0214bead8) | 4 |
-| [#35](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/35) | open | Measure how wall energy window length affects standby testing | [fc21808b](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/fc21808bc8ba6ed72eb94155ac4083c85b9a4f61) | 3 |
-| [#34](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/34) | open | Document diagnostic UART voltage record ordering and setup boundaries | [5baa35a4](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/5baa35a4a6ab19f0c2929098c592c76eba71e1ec) | 2 |
-| [#33](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/33) | open | Measure installed G22 reader cadence and wall energy | [eea6f1b1](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/eea6f1b1ba20d45a7f999fa285b63357a706d3ce) | 17 |
-| [#32](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/32) | open | Measure V7 and V8 proof age separately from the latest dispatch | [1bbf2129](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/1bbf2129a97693a54ca8df35af53f4bb6221e16b) | 1 |
-| [#31](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/31) | open | Compare the V7 and V8 mining results with direct G22 commissioning | [05b37777](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/05b37777af281cb05bae762035f2a8083e817135) | 5 |
-| [#30](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/30) | open | Bound G22 Timer3 service periods and check counter instruction coverage | [4788bfc7](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/4788bfc7d3accf7b2525122b6a47d0fbeb722c68) | 6 |
-| [#29](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/29) | open | Document two unobserved queue retirements and compare ACK policies | [cb4433d6](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/cb4433d6bcd7157669a52a64dd9f5b51ce9281ca) | 5 |
-| [#28](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/28) | merged | Correct Short20 loader-open receipt size finding | [d8cc002c](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/d8cc002ce9807864769016afb359756d20272ac5) | 0 |
-| [#27](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/27) | merged | Clarify current pipeline evidence and Short20 hold | [78b142af](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/78b142af5b940dd704e40d4eea100b924a99365c) | 0 |
-| [#26](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/26) | merged | Clarify current custom pipeline qualification | [08ab0911](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/08ab0911d5b8376233364eaf6eb6731f44e4f100) | 0 |
-| [#25](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/25) | merged | Document audited historical 2100 control count rate | [8d207562](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/8d2075627e517753ee87424fb252f447ce509bd8) | 0 |
-| [#24](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/24) | merged | Document same-height job and stale-reply evidence limits | [d7de5305](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/d7de53051039863ee3cf27754e0efa9306ace113) | 0 |
-| [#23](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/23) | merged | Document saved per-work proof distribution | [2fd8a5ac](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/2fd8a5ac81f03b0291cbb20f12c2dd6a3ea92e72) | 1 |
-| [#22](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/22) | merged | Clarify saved proof supply and batch v2 offline evidence | [676e97ec](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/676e97ec7b0a8d8a9db87d8bb1a598639bed6a87) | 0 |
-| [#21](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/21) | merged | Document offline batch verifier and grace evidence | [2c268c61](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/2c268c614288863c9120221b7763052c6e1f2322) | 2 |
-| [#20](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/20) | merged | Document core mailbox response timing | [933262b1](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/933262b15864d332bcffc6d7a6555407c52f7183) | 1 |
-| [#19](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/19) | merged | Document post-A4 regulator mailbox observations | [04c128f5](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/04c128f57c4cf88680f5465d89126e855edfbd03) | 0 |
-| [#18](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/18) | merged | Clarify later proof evidence and rail measurement limits | [b5d942f3](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/b5d942f31c92df26f1126e0fe2ae2ce259fe2e94) | 3 |
-| [#17](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/17) | merged | Document custom proof delivery and unresolved cadence | [00b8b5e1](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/00b8b5e1c9429caf526088a96d63fdaf74f48e49) | 3 |
-| [#16](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/16) | merged | Document watchdog CMD01 timeout | [96aa0806](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/96aa0806ae814f61d71288cb42a444a2d5a04817) | 2 |
-| [#15](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/15) | merged | Document clock-control reassertion screen | [06f6667e](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/06f6667e40b31560d572ab01b844eeb388dfe55e) | 2 |
-| [#14](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/14) | merged | Document continuation-after-ACK no-gain screen | [02b3b4ab](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/02b3b4ab43afa988c6aa1ec6257dff5359289da2) | 3 |
-| [#13](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/13) | merged | Document archived stock versus custom proof cadence | [2d295dca](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/2d295dca554b45ce5e49216bdd43ae846fb08524) | 1 |
-| [#12](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/12) | merged | Document one-hour ASIC work and result observation | [7120a206](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/7120a20600624733b28c99308833ffe1d50a554a) | 2 |
-| [#11](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/11) | merged | Document G22 loader tail comparator evidence | [589d65a0](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/589d65a088ef4f915fc0796763535a0a4501bb94) | 3 |
-| [#10](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/10) | merged | Document late-proof v7 run and attribution limits | [b022fed9](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/b022fed941b773bf93e9c03522f845cba5c75bd6) | 2 |
-| [#9](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/9) | merged | Document sustained custom shares and rescue limits | [3a7c187f](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/3a7c187f360765241cef894afd2ac6dd1bbb5a1e) | 3 |
-| [#8](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/8) | merged | Document first pool-accepted custom share | [f8826328](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/f882632884b6ac73f28bacf8da8df755d3aec064) | 3 |
-| [#7](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/7) | merged | Document asynchronous known-vector proof control | [ff1b6df9](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/ff1b6df990ee7d573ae1cca3e591dd44430dd2a7) | 3 |
-| [#6](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/6) | merged | Document first asynchronous two-work G22 run | [1facb6a8](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/1facb6a83cc8f3cb6a37b8852181c8e92bb0daf6) | 3 |
-| [#5](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/5) | merged | Document A4-only timer service retention result | [1a6569c2](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/1a6569c211bfac7914724644a78dd81a87c47015) | 3 |
-| [#4](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/4) | merged | Document distinct live work RUN and generic failure | [3b267ec2](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/3b267ec29e16eeb64882439a40b35be8fd847a29) | 4 |
-| [#3](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/3) | merged | Document raw G1 Mini MCU sensor evidence | [746ef2e6](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/746ef2e62bd0c7e3f4067237ca3d3984eb186319) | 1 |
-| [#2](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/2) | merged | Refine G22 internal topology hypotheses and experiment criteria | [e8e96058](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/e8e96058159c4e411a4e65d471276abcb1c18ecb) | 8 |
-| [#1](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/1) | merged | Document G22 ASIC architecture and evidence-ranked register atlas | [74367442](https://github.com/holdengerr/iPollo-G1-Mini-Research/tree/743674424c827da546dccb37ec43d5be4f35599f) | 14 |
-
-## Overlapping changes in open branches
-
-Review these paths together before combining branches. Shared paths do not by themselves prove a conflict.
-
-* `.gitignore` — #30, #37
-* `README.md` — #31, #39, #41, #43
-* `docs/reverse-engineering/sustained-custom-rescue-results.md` — #31, #33
+| Pull request | Subject | Result |
+|---|---|---|
+| [45](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/45) | Organise the research and correct outdated statements | Merged |
+| [44](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/44) | Integrate reader timing and operating point research | Merged |
+| [43](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/43) | Compare G1 Mini operating points and list the missing energy data | In `main` through 44 |
+| [42](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/42) | Measure native host proof delivery and graph windows on the installed G22 | Merged |
+| [41](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/41) | G22 performance controls: hang step, clock response, counters and ranked tests | Merged |
+| [40](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/40) | Measure tuned G22 status updates with both ASIC clocks held | Merged |
+| [39](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/39) | Document measured compute stop, regulator, fan and standby behaviour | Merged |
+| [38](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/38) | Document stock UART status gaps, G22 sensor conversion and power telemetry | Merged |
+| [37](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/37) | Measure G1 Mini SD boot, settled 14.70 W cooling baseline and G22 issue history | Merged |
+| [36](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/36) | Verify all four onboard PWM device routes on the physical G1 Mini | Merged |
+| [35](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/35) | Measure how wall energy window length affects standby testing | Merged |
+| [34](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/34) | Document diagnostic UART voltage record ordering and setup boundaries | Merged |
+| [33](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/33) | Measure installed G22 reader cadence and wall energy | In `main` through 44 |
+| [32](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/32) | Measure V7 and V8 proof age separately from the latest dispatch | Merged |
+| [31](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/31) | Compare the V7 and V8 mining results with direct G22 commissioning | Merged |
+| [30](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/30) | Bound G22 Timer3 service periods and check counter instruction coverage | Merged |
+| [29](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/29) | Document two unobserved queue retirements and compare ACK policies | Merged |
+| [28](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/28) | Correct Short20 loader-open receipt size finding | Merged |
+| [27](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/27) | Clarify current pipeline evidence and Short20 hold | Merged |
+| [26](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/26) | Clarify current custom pipeline qualification | Merged |
+| [25](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/25) | Document audited historical 2100 control count rate | Merged |
+| [24](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/24) | Document same-height job and stale-reply evidence limits | Merged |
+| [23](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/23) | Document saved per-work proof distribution | Merged |
+| [22](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/22) | Clarify saved proof supply and batch v2 offline evidence | Merged |
+| [21](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/21) | Document offline batch verifier and grace evidence | Merged |
+| [20](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/20) | Document core mailbox response timing | Merged |
+| [19](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/19) | Document post-A4 regulator mailbox observations | Merged |
+| [18](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/18) | Clarify later proof evidence and rail measurement limits | Merged |
+| [17](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/17) | Document custom proof delivery and unresolved cadence | Merged |
+| [16](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/16) | Document watchdog CMD01 timeout | Merged |
+| [15](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/15) | Document clock-control reassertion screen | Merged |
+| [14](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/14) | Document continuation-after-ACK no-gain screen | Merged |
+| [13](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/13) | Document archived stock versus custom proof cadence | Merged |
+| [12](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/12) | Document one-hour ASIC work and result observation | Merged |
+| [11](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/11) | Document G22 loader tail comparator evidence | Merged |
+| [10](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/10) | Document late-proof v7 run and attribution limits | Merged |
+| [9](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/9) | Document sustained custom shares and rescue limits | Merged |
+| [8](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/8) | Document first pool-accepted custom share | Merged |
+| [7](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/7) | Document asynchronous known-vector proof control | Merged |
+| [6](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/6) | Document first asynchronous two-work G22 run | Merged |
+| [5](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/5) | Document A4-only timer service retention result | Merged |
+| [4](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/4) | Document distinct live work RUN and generic failure | Merged |
+| [3](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/3) | Document raw G1 Mini MCU sensor evidence | Merged |
+| [2](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/2) | Refine G22 internal topology hypotheses and experiment criteria | Merged |
+| [1](https://github.com/holdengerr/iPollo-G1-Mini-Research/pull/1) | Document G22 ASIC architecture and evidence-ranked register atlas | Merged |

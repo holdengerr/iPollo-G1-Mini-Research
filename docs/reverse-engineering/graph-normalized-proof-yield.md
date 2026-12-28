@@ -2,6 +2,8 @@
 
 Offline work, December 27, 2026. No miner or meter was contacted. This corrects test 5 in [performance controls](g22-performance-controls.md).
 
+> The 0.856 figure belongs to the **July** runs. The factory program's 0.85 display factor is close to it, but that does not explain where the proofs go.
+
 Labels: **observed** (counted in saved data), **statistical** (supported by counts, with an error range), **modeled**, **open**. A **graph** is one search attempt. A **proof** is a valid 42-edge cycle found in one.
 
 ## Answer

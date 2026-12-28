@@ -2,6 +2,17 @@
 
 This page covers external power, onboard distribution, and regulator telemetry behavior visible in stock hardware and firmware.
 
+## Current state
+
+These results came after most of this page was written and take priority over it. All are from one unit.
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Can the core voltage be changed while running? | Yes. 1060 to 860 mV and back, in 20 mV steps, and wall power followed. [Steps](physical-standby.md#regulator) | MEASURED |
+| Which regulator is it? | ISL68127, device ID `49D22800`. Its outputs are set to follow the enable pin and ignore the OPERATION command | MEASURED |
+| How much does the miner draw at the wall? | About 102 W mining at the installed setting, about 10 W in standby. [States](physical-standby.md#results) | MEASURED |
+| Can an output be switched off? | Not tried. [Proposed test](regulator-shutdown-proposal.md) | UNKNOWN |
+
 ## Confirmed
 
 - External PSU observed: `HKA150120A0-7C`
@@ -10,7 +21,7 @@ This page covers external power, onboard distribution, and regulator telemetry b
 - MCU firmware programs regulator targets through PMBus-like register writes.
 - Firmware readback uses regulator register `0x8b` for voltage telemetry.
 
-The [ISL68127 datasheet](https://www.renesas.com/en/document/dst/isl68127-datasheet) defines `0x21` as a configured output target and `0x8b` as the regulator controller's reported output. A target value is not a measured voltage. Even a successful `0x8b` read is controller telemetry rather than an independent measurement at the G22 package. The current 2100 MHz displayed profile uses a configured 1480 mV Vddr target and 1060 mV Vcore; the reviewed current-profile record does not establish a valid Vddr `0x8b` readback. Older saved readbacks near 1280 and 1300 mV were taken at different operating profiles and cannot fill that gap.
+The [ISL68127 datasheet](https://www.renesas.com/en/document/dst/isl68127-datasheet) defines `0x21` as a configured output target and `0x8b` as the regulator controller's reported output. A target value is not a measured voltage. Even a successful `0x8b` read is controller telemetry rather than an independent measurement at the G22 package. The current 2100 MHz displayed profile uses a configured 1480 mV Vddr target and 1060 mV Vcore; a December 27 read through the regulator bus returned 1480 mV with the clocks held. That is still the controller reporting on itself. Older saved readbacks near 1280 and 1300 mV were taken at different operating profiles and cannot fill that gap.
 
 ## PMBus-like regulator behavior
 
@@ -49,7 +60,7 @@ A bounded custom-MCU screen later recorded a valid host-visible regulator-bridge
 ## Inferred
 
 - The measured PMBus power does not represent total wall power; it likely excludes host-board consumption, fan power, and conversion loss.
-- The external ~95 W wall-power observations are consistent with the probed rail figures plus system overhead.
+- An early wall reading of about 95 W fits the probed rail figures plus overhead. Later measurements at the installed setting average about 102 W.
 
 ## Unknown
 
