@@ -1,88 +1,51 @@
-# iPollo G1 Mini Research
+# iPollo G1 Mini research
 
-Research, documentation, and reverse-engineering notes for the stock iPollo G1 Mini device.
+How the iPollo G1 Mini works: its boards, its G22 mining chip, its protocols, its power use, and what limits its speed.
 
-## Scope
+[Overview](docs/overview.md) · [Confirmed findings](docs/reverse-engineering/confirmed-findings.md) · [Open questions](docs/reverse-engineering/open-questions.md) · [All pages](docs/README.md) · [Custom firmware](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware)
 
-This repository documents:
+| Controller board | Hash board |
+|---|---|
+| <img src="assets/photos/host-board-front-small.jpg" alt="Black controller board with the Allwinner H3" width="380"> | <img src="assets/photos/hash-board-g22-front-small.jpg" alt="Green hash board with the large G22 package" width="260"> |
 
-- the physical device and PCB hardware
-- stock firmware, boot flow, and software layout
-- observed UART protocol behavior between the host board and the mining hardware
-- reverse-engineered findings from captures, firmware inspection, and board photos
+## What we know
 
-This repository does not publish custom miners, live patches, tuning images, or release engineering for replacement software. Controlled custom-firmware results are cited only when they establish stock hardware behavior.
+- **The chip.** One G22 package holds a small RISC-V controller and a Cuckatoo32 engine. It finishes about 1.67 graphs a second. [Architecture](docs/reverse-engineering/asic-architecture.md)
+- **It can be reprogrammed.** Project-written controller code has mined for an hour, after the factory startup. [Hybrid hour](docs/reverse-engineering/one-hour-asic-work-result.md)
+- **It can be put to sleep.** About 102 W while mining falls to about 9.9 W in standby, and mining resumes without a reboot. 100 of 100 cycles worked. [Power](docs/hardware/physical-standby.md)
+- **It hangs, and recovers.** About 1.5 times a minute, always at the same step. [Performance](docs/reverse-engineering/g22-performance-controls.md)
+- **It loses proofs.** About one in six expected proofs never becomes a share, and only part of the cause is known. [Missing proofs](docs/reverse-engineering/graph-normalized-proof-yield.md)
+- **A native ARM program has mined with it.** Short runs, with the installed G22 firmware. [Native ARM](docs/hardware/native-arm-delivery.md)
 
-## Current high-confidence findings
+Almost all measurements come from **one miner**. Pages say what was measured, calculated or guessed. [Evidence words](docs/reverse-engineering/methodology.md#evidence-words)
 
-- The controller board uses an **Allwinner H3** SoC.
-- The controller board appears to use **256 MB DDR3** through a single SK hynix x16 DRAM device.
-- The board boots from **16 MB SPI NOR** flash.
-- The mining path uses a **4,000,000 baud 8N1 UART** between the host board and the mining side.
-- The stock software stack is OpenWrt-based and integrates `cgminer` with an external MCU firmware path.
-- PMBus-like regulator control and telemetry behavior is present in the MCU firmware.
-- The mining-side MCU exposes a global ASIC work/RUN/READY/result interface and 16 paired logical setup positions.
-- A controlled custom A4-phase path staged one Grin work frame and returned an independently verified 42-edge proof through that interface. Earlier stock-compatible startup had already run, so this does not establish cold-boot independence.
+**Not done yet:** continuous mining with only project-written code on both chips, and any proven gain over the installed setting.
 
-## Provisional findings
+## Find your way
 
-Nano Labs identifies the G1 Mini accelerator family as Cuckoo 1.0 and describes a proprietary high-bandwidth memory design. The Mini's physical engine count, memory-channel count, graph-memory capacity, die arrangement, and mapping of the 16 setup positions remain unresolved. Pages separate **physical observations**, **instruction evidence**, **manufacturer statements**, **interpretations**, and **unknowns**.
+| Subject | Start here |
+|---|---|
+| Boards, chips, connectors | [Controller board](docs/hardware/host-board.md), [hash board](docs/hardware/hash-board.md), [connectors](docs/hardware/connectors-and-headers.md), [parts](docs/hardware/bill-of-materials.md) |
+| The G22 | [Package and memory](docs/hardware/asic-package-and-memory.md), [architecture](docs/reverse-engineering/asic-architecture.md), [register atlas](docs/reverse-engineering/asic-register-atlas.md) |
+| Protocols | [Serial link](docs/protocols/uart-protocol.md), [frame types](docs/protocols/frame-types.md) |
+| Power, fans, temperature | [Stopping, regulator, fans, standby](docs/hardware/physical-standby.md), [protection limits](docs/reverse-engineering/protection-boundaries.md) |
+| Speed and efficiency | [Operating points](docs/reverse-engineering/operating-points.md), [performance controls](docs/reverse-engineering/g22-performance-controls.md) |
+| Factory software | [Linux side](docs/firmware/stock-software-overview.md), [G22 controller](docs/firmware/mcu-firmware.md) |
+| Is this already solved? | [Knowledge index](docs/knowledge-index.md) |
 
-## Documentation map
+## Timeline
 
-- [Overview](docs/overview.md)
-- [Hardware](docs/hardware/host-board.md)
-- [Firmware and stock software](docs/firmware/stock-software-overview.md)
-- [Protocols](docs/protocols/uart-protocol.md)
-- [Reverse-engineering notes](docs/reverse-engineering/methodology.md)
-- [Appendices](docs/appendices/terminology.md)
+| Date (2026) | Event |
+|---|---|
+| June | Boards, parts and serial protocol documented |
+| July | 19 clock runs with the graph counter |
+| December 4 | Project code gets its first verified proof and first accepted share, then mines for an hour |
+| December 26 | [Cooling-only SD boot](docs/hardware/attended-sd-boot.md) |
+| December 27 | Computing stopped and resumed on command. Core voltage changed live. 100 standby cycles. Native ARM program earns shares. Size of the proof loss worked out |
+| December 28 | Stop on lost supervision shown once |
 
-## Hardware
+## Contribute
 
-- [Host board](docs/hardware/host-board.md)
-- [Hash board](docs/hardware/hash-board.md)
-- [G22 package and memory topology](docs/hardware/asic-package-and-memory.md)
-- [Power delivery](docs/hardware/power-delivery.md)
-- [Stopping compute, regulator access, fans and standby power](docs/hardware/physical-standby.md)
-- [Switching off the core and memory rails: evidence and proposed test](docs/hardware/regulator-shutdown-proposal.md)
-- [Connectors and headers](docs/hardware/connectors-and-headers.md)
-- [Bill of materials](docs/hardware/bill-of-materials.md)
+Photos of other board revisions, captures and corrections are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Automated agents also read [AGENTS.md](AGENTS.md).
 
-## Firmware and stock software
-
-- [Stock software overview](docs/firmware/stock-software-overview.md)
-- [Boot and storage](docs/firmware/boot-and-storage.md)
-- [OpenWrt layout](docs/firmware/openwrt-layout.md)
-- [cgminer integration](docs/firmware/cgminer-integration.md)
-- [MCU firmware](docs/firmware/mcu-firmware.md)
-- [G22 loader tail comparator](docs/firmware/loader-tail-comparator.md)
-
-## Protocols
-
-- [UART protocol](docs/protocols/uart-protocol.md)
-- [Frame types](docs/protocols/frame-types.md)
-- [ACK/NACK behavior](docs/protocols/ack-nack-behavior.md)
-- [Algorithm select](docs/protocols/algorithm-select.md)
-
-## Reverse engineering
-
-- [Methodology](docs/reverse-engineering/methodology.md)
-- [Confirmed findings](docs/reverse-engineering/confirmed-findings.md)
-- [ASIC architecture and dataflow](docs/reverse-engineering/asic-architecture.md)
-- [Internal topology hypotheses](docs/reverse-engineering/internal-topology.md)
-- [Topology experiment priorities](docs/reverse-engineering/topology-experiments.md)
-- [ASIC register atlas](docs/reverse-engineering/asic-register-atlas.md)
-- [Custom proof-delivery ledger](docs/reverse-engineering/custom-proof-delivery-ledger.md)
-- [Hybrid results and direct pipeline comparison](docs/reverse-engineering/hybrid-to-direct.md)
-- [G22 and Linux timing responsibilities](docs/reverse-engineering/g22-deadlines.md)
-- [Protection and recovery boundaries](docs/reverse-engineering/protection-boundaries.md)
-- [Operating points and tuning evidence](docs/reverse-engineering/operating-points.md)
-- [Same-height job and submission replies](docs/reverse-engineering/same-height-job-replies.md)
-- [Performance controls and ranked tests](docs/reverse-engineering/g22-performance-controls.md)
-- [Where the missing 16 % of proofs go](docs/reverse-engineering/graph-normalized-proof-yield.md)
-- [Open questions](docs/reverse-engineering/open-questions.md)
-
-## Appendices
-
-- [Terminology](docs/appendices/terminology.md)
-- [Source evidence](docs/appendices/source-evidence.md)
+No license has been chosen for this repository yet.

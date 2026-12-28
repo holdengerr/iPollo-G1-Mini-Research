@@ -1,0 +1,25 @@
+name: CI
+# Offline checks only.
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/check_repo.py . --require README.md AGENTS.md CONTRIBUTING.md docs/README.md docs/knowledge-index.md
+      - name: Every page is in the index
+        run: |
+          fail=0
+          for f in $(git ls-files 'docs/*.md' | grep -v '^docs/README.md$'); do
+            grep -qF "](${f#docs/}" docs/README.md || { echo "docs/README.md does not list $f"; fail=1; }
+          done
+          exit $fail
+      - name: Published scripts still run
+        run: |
+          cd docs/protocols && python3 paired_queue.py > /dev/null
+          cd ../reverse-engineering && python3 timer3_bounds.py > /dev/null
+          cd ../measurements && python3 wall_windows.py > /dev/null

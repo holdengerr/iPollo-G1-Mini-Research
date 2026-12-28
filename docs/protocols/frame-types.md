@@ -48,7 +48,9 @@ Direction: mining side -> host
 ff 55 03 00 17 11 03 28
 ```
 
-Observed meaning: two-byte temperature field. The example above was interpreted as about `59.05 C`.
+Observed meaning: two bytes from the first temperature sensor, as four packed decimal digits. The example is the code `1711`.
+
+The code is **not** degrees. An earlier version of this page read the bytes as a binary number and gave about `59.05 C`. That conversion was a guess and is withdrawn. [Sensor code](../hardware/physical-standby.md#sensor-code)
 
 ## `0x04` Result frame
 

@@ -2,6 +2,13 @@
 
 This page covers the stock mining-side MCU firmware family, including `Mini-G22` images and loader variants.
 
+## Current state
+
+- **Custom firmware runs on it.** The controller is a 32-bit RISC-V processor. Project-written code has mined for an hour on it, after the factory startup. [Hybrid hour](../reverse-engineering/one-hour-asic-work-result.md). MEASURED
+- **A start without any factory code** has been built and tested offline only. [Source](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/tree/main/experimental/custom-g22-r41)
+- **Linux can stop computing** by holding the clock gates and clearing two restart timers. [Method](../hardware/physical-standby.md). MEASURED
+- **The watchdog** resets a hung engine about 1.5 times a minute at the installed setting. The one in the December 4 custom build reacted much later, which cost working time. A corrected version waits for a hardware test. [Performance controls](../reverse-engineering/g22-performance-controls.md)
+
 A controlled [loader-tail comparison](loader-tail-comparator.md) independently read the patched tail's marker after retaining the original loader setup and checksum publications. A compact source-owned entry's marker was not observed in a different transfer envelope. The result qualifies visible post-stock loader-context publication, while the exact necessary setup and cold-boot independence remain unresolved.
 
 ## Confirmed
@@ -39,7 +46,7 @@ This logic is driven by a no-progress watchdog on a mining progress counter rath
 
 ## Unknown
 
-- Exact MCU model
+- Exact name and version of the RISC-V core
 - Full meaning of all PMBus-like device addresses and any hidden rail mappings
 
 ## Evidence

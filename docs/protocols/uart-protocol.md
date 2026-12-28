@@ -29,7 +29,7 @@ header
 | `0x00` | host -> mining-side MCU | work frame |
 | `0x01` | mining side -> host | work-response / short status |
 | `0x02` | host -> mining-side MCU | algorithm select |
-| `0x03` | mining side -> host | status / temperature |
+| `0x03` | mining side -> host | status / temperature code |
 | `0x04` | mining side -> host | mining result |
 | `0x05` | host -> mining-side MCU | ACK/NACK |
 
