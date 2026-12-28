@@ -1,0 +1,25 @@
+# What the hybrid miner proved and what the direct pipeline must repeat
+
+The G1 Mini sustained accepted work for an hour on December 4, 2026. Project code handled mining on the H3 host and work and result processing on the G22. The G22 still relied on the factory loader and early initialization. The December 22 direct ARM/G22 candidate has no physical pool result.
+
+## Three physical windows
+
+V7 and V8 name MCU versions. The compact V3 host ran with V8 in the hour row. SHA-256 prefixes identify the MCU image and the Lua host respectively.
+
+| Window | Image / host | Host seconds | MCU work replies | Exact proofs | Quarantined | Accepted difficulty | Per minute |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [V7 rescue](sustained-custom-rescue-results.md) | `49a8ff98` / `59ae82b1` | 600.000 | 27 | 14 | 7 | 7 | 0.7000 |
+| [V7 late-proof policy](sustained-custom-rescue-results.md) | `49a8ff98` / `27f2e6af` | 600.020 | 25 | 13 | 3 | 10 | 1.0000 |
+| [V8 hybrid hour](one-hour-asic-work-result.md) | `1941ad3f` / `b9ed7d5d` | 3,600.090 | 149 | 57 | 20 | 37 | 0.6167 |
+
+Each submitted proof received a captured difficulty-one acceptance. The hour had 8, 9, 12 and 8 accepts in consecutive quarters. Pool jobs differed across windows. No newly eligible late proof was submitted in the second V7 run. Neither that policy nor rescue has an isolated gain estimate. All used the 2100 MHz DDR setting, configured 1480 mV Vddr and 1060 mV core baseline. Vddr lacked independent measurement. Wall energy and a matched beta comparison remain unavailable.
+
+## What carries over
+
+* **Startup.** Both images share identical bytes from address `0x3000` up to the custom entry at `0x17e10`. Factory code set up rails, clocks, ADC, UART and timers and handled the A4 UART exchange. The patched handoff entered the project-owned A4 ASIC initializer and work runtime. The direct application supplies bootstrap and A4 handling from source. It retains gate reset, bank initialization and mode selection. The linked application alone provides no evidence of reset entry, loading or equivalent electrical startup.
+* **Timing and rescue.** The [Timer3 service sequence](timer3-control-retention.md) retained custom markers through 24 seconds in a separate no-work test. The direct foreground retains that service, metadata and descending work writes, the pre-RUN progress read and rescue after six unchanged sparse samples with READY low. Rescue resets gates, clears READY 20 times, increments seed metadata and restarts RUN, up to three times per work. Changed foreground costs alter elapsed sampling intervals. Progress has no calibrated idle-time interpretation.
+* **Transport and scheduling.** Lua and a TCP relay used 260-byte work and 186-byte result frames. The host queued an eight-byte ACK before proof validation. The MCU then waited for new work. The native worker and direct MCU exchange tagged jobs and start confirmations. The MCU can keep polling READY across ACKs and holds four results with up to three sends each. A matching session, job and sent result ID govern retirement. Admission requires proof validation and persistence. An ACK alone earns no pool credit.
+* **Replacement.** The hybrids allowed changed-job replacement after a 20-second no-proof dwell, refresh at 60 seconds and earlier dispatch after results. The late host and hour host allowed eligible earlier work at the same height for up to 30 seconds from that work's original dispatch. The direct scheduler can replace sooner, refreshes at 12 seconds and expires assignments after 30 seconds. Retaining older assignments requires explicit non-clean eligibility at the same height. A proof must validate against its tagged work. Ambiguity across assignments prevents admission. The [hour ledger](custom-proof-delivery-ledger.md) matched 57 proofs to 51 work frames, with 11 ACKs after replacement. Measure queue clears before first send and trace gaps separately. Repeated READY observations cannot count unique proofs.
+* **Protection and recovery.** V8 raised the generation cap from 64 to 240 and Timer3 event cap from 2,048 to 8,192. Its stock rail cache was stale during mining. A [later mailbox screen](post-a4-rail-mailbox.md) observed a fresh bridge value across three jobs with zero proofs. The hour recovered original mining on the same boot after correcting a recovery manifest pin. The direct path requires two pre-A4 rail samples, another after ARM, fresh thermal and fan checks and independent shutdown confirmation. Returning from clock-control writes cannot establish load removal.
+
+The direct trial caps elapsed time at 60 seconds and counts rescue starts against 20 RUN writes. Its clock reader still refuses to arm. A qualified clock pair, fresh session and independent loss-of-control stop with retained cooling remain unresolved. Once those conditions and recovery are demonstrated, the first comparison needs exact validated proofs and pool replies across distinct jobs, followed by a longer matched window including downtime.
