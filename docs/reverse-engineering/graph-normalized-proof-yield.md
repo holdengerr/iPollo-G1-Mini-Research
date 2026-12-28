@@ -6,6 +6,29 @@ Offline work, December 27, 2026. No miner or meter was contacted. This corrects 
 
 Labels: **observed** (counted in saved data), **statistical** (supported by counts, with an error range), **modeled**, **open**. A **graph** is one search attempt. A **proof** is a valid 42-edge cycle found in one.
 
+## Update, December 28, 2026: a larger check
+
+> This replaces answer 6 below for the **native ARM miner**. The older runs stay as recorded. They used other host software.
+
+Fifteen recorded sessions of the native miner with the factory G22 program were solved again on graphics cards: **40,195 different graphs**, 1848 to 2100 MHz. In 35,715 of them the chip's own counter shows that the graph was finished.
+
+| Sample | Finished graphs | Proofs the solver found | Also returned by the chip | Share, 95 % |
+|---|---:|---:|---:|---|
+| First 8,604 graphs | 7,631 | 185 | 168 | 90.8 % (85.8 to 94.2) |
+| Rest of nine sessions | 22,856 | 557 | 508 | 91.2 % (88.6 to 93.3) |
+| Six other sessions | 5,228 | 108 | 94 | 87.0 % (79.4 to 92.1) |
+| **All** | **35,715** | **850** | **770** | **90.6 % (88.4 to 92.4)** |
+
+- **Every proof from the chip was valid, and the solver found all of them.** (observed)
+- **About one proof in eleven is missing, at every clock alike.** (statistical)
+- **A lower clock is not shown to lose more.** The first sample suggested this for 1848 MHz (14 of 74 missing against 3 of 111). A test that was fixed in advance failed on new graphs, p = 0.74, and again on the other sessions, p = 1.0.
+- **The cause is open.** No damaged or unmatched frame was recorded, but nothing recorded the controller's result queue. A missing proof is not evidence of a computing fault, and nobody has shown that it can be recovered.
+- Graphs that a restart or a new job cut off are not in the table. Nobody knows whether the chip finished them.
+
+By clock, all samples: 233 of 263 at 1848 MHz, 21 of 22 at 1872, 34 of 41 at 1896, 139 of 148 at 1920, 258 of 282 at 1980, 85 of 94 at 2100.
+
+The ranges treat each proof as independent. Drawing whole sessions again gives 88.3 to 92.6 %. All sessions come from one miner. The solver itself found as many proofs as theory expects (1.00 ± 0.07), so a small loss of its own would not show.
+
 ## Answer
 
 1. **The shortfall is real, but +19 % is only its arithmetic ceiling.** The graph counter and the 1-in-42 expectation both hold up.
