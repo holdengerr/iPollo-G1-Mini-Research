@@ -71,11 +71,35 @@ One cycle is: stop from live mining, reach standby, wait 20 s, start, get a pool
 | C | 20 | Completed with no fault. The log shows no repeated read and no repeated voltage restore. Repeated voltage writes and repeated line writes were not logged |
 
 In run C, stop to standby took 54 to 73 s and start to first accepted share 54 to 129 s. No share was rejected during the cycles.
-Wall power below 12 W averaged 10.0 W. After run C mining continued with 30 accepted and 1 rejected share in the first 16 minutes. All runs were in one Linux boot. **Measured.**
+Wall power below 12 W averaged 10.0 W. After run C mining continued with 30 accepted and 1 rejected share in the first 16 minutes. Runs A to C were in one Linux boot. **Measured.**
 
 The probable cause in run B is the G22 application rewriting the same port register, which can undo a line change (inferred). The driver used
 in run C reads back and repeats each line change. That repair is proven only in an offline test. Run C did not log
 repeated line writes or repeated voltage writes, so it is unknown whether any occurred.
+
+### 100-cycle run
+
+Run D repeated the same cycle 100 times with the installed package, in one later Linux boot, over 4 h 40 min.
+**All 100 cycles completed, with no fault and no manual step.** [Every cycle](../appendices/physical-standby-data.md#100-cycle-run).
+
+| Measurement | Lowest | Median | Mean | Highest |
+|---|---|---|---|---|
+| Stop command to both ASIC clocks held | 23.8 s | 24.8 s | 24.7 s | 27.8 s |
+| Stop command to standby | 54.1 s | 55.3 s | 58.4 s | 78.4 s |
+| Start command to mining service running | 21.8 s | 22.1 s | 22.3 s | 41.2 s |
+| Start command to first accepted share | 48.4 s | 67.8 s | 74.3 s | 198.0 s |
+| Mean wall power below 12 W, per cycle | 9.49 W | | 9.93 W | 10.51 W |
+| Any standby fan | 1,300 RPM | | | 1,400 RPM |
+
+- **Regulator:** 10,201 transactions since boot, 101 per cycle. No retry, repeated line write or failure. So this run did not exercise
+  the retry and recovery code on hardware; those paths are still shown only by offline tests, apart from the single event in run B.
+- **Shares:** 150 accepted and none rejected in the short mining periods. That is too little mining to give a reject rate.
+- **Slowest restart:** cycle 60 waited 174 s for its first share after mining began. Its stop and start steps were normal.
+- **Slow start:** in cycle 92 the start command took 41 s instead of about 22 s. The cause was not recorded.
+- **Flash:** one flash read error line was in the kernel log from cycle 1 to 47, then no longer counted, most likely because the log had
+  scrolled. Its text was not saved. It stopped no cycle, but the run cannot be called free of flash errors.
+
+**Measured**, except where a cause is given as likely.
 
 ## Fans
 
@@ -137,7 +161,7 @@ If the die was between those two and the reconstructed scale is right, hashing a
 | Direct restart, compute held and handed back at 1060 mV | Accepted share after 48 s, one run |
 | Mining service stopped with the ASIC still running | The guard service held the clocks 66 s later and reached standby after 145 s, one run |
 
-These ran with retry logging in place: 101 regulator transactions, no retries and no repeated line writes.
+The tests in this table ran with retry logging in place: 101 regulator transactions, no retries and no repeated line writes.
 
 ## Open
 
