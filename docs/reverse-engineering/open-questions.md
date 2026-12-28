@@ -15,7 +15,7 @@ This page tracks the main unresolved technical questions.
 ## UART protocol
 
 - What is the exact meaning of every `cmd04` field?
-- What does the per-result numeric field near the end of long result frames represent?
+- What does the per-result numeric field near the end of long result frames represent? *Answered:* bytes 183–184 are graphs completed in the last 120 seconds. See [performance controls](g22-performance-controls.md).
 - Are there additional frame values or algorithm codes not yet observed?
 
 ## MCU firmware and power
@@ -31,7 +31,7 @@ This page tracks the main unresolved technical questions.
 
 ## Global ASIC execution
 
-- What exactly does the progress word `0x41000030` count or report, and can its changes be tied to one hardware phase?
+- What exactly does the progress word `0x41000030` count or report, and can its changes be tied to one hardware phase? *Partly answered:* it is a step code within one graph, and hangs occur at step 13. See [performance controls](g22-performance-controls.md).
 - Does READY bit 0 latch a stable 44-word result snapshot until the firmware clears it?
 - Which ASIC-internal operations turn the staged Grin work into a nonce and 42-edge cycle? The verified proof establishes the external behavior, not the internal graph pipeline.
 - The first short distinct-work attempts did not return a new proof before their bounds, but later custom runs established 57 independently attributed exact-work proofs across 149 distinct work dispatches in one hour. Which ASIC work, READY, MCU result-send or host-parse phases explain the remaining low proof delivery relative to the historical stock-path count? The [phase ledger](custom-proof-delivery-ledger.md) cannot count those upstream phases.
