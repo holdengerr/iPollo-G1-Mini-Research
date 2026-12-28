@@ -1,0 +1,41 @@
+# Native ARM delivery on the installed tuned G22
+
+The [experimental native host](https://github.com/holdengerr/iPollo-G1-Mini-Custom-Firmware/pull/60) replaced the Lua miner temporarily via the S29 owner interface. All runs used the installed tuned image, original frequency and voltage configuration, and full monitored cooling on one Linux boot. Restoration ended in supervised standby under the original owner. The MCU is still the installed firmware. These short runs test functionality and instrumentation.
+
+| Run | First dispatch to exit (s) | Dispatches | Verified and accepted | Distinct accepted headers | Accepted difficulty/h | Mean W | Estimated Wh |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| R9 | 90.981 | 4 | 4 | 2 | 158.3 | — | — |
+| R10 | 130.002 | 6 | 2 | 1 | 55.4 | 99.8 | 3.604 |
+| R11B | 130.000 | 6 | 4 | 2 | 110.8 | 100.9 | 3.645 |
+
+R9 ended on the second accepted header, so exclude it from fixed-time comparisons. Each accepted proof carried difficulty one. Each of the three sessions had zero reported rejects, stale replies, duplicates, CRC errors or uncertain replies. The ARM audit reverified each proof against its ledger header and joined responses by request and submission. The two fixed windows together gave 83.1 difficulty/h and about 828 difficulty/kWh. A simple stationary Poisson model gives a 95% interval of about 30–181 difficulty/h from six events. This interval excludes operating-condition uncertainty. There is no matched Lua control or measured improvement here.
+
+Wall energy uses adjacent wall-meter samples up to three seconds apart, the mean power of each pair, and overlap with the dispatch window. Controller UTC was aligned by bracketing Linux uptime. Offset uncertainty spans 0.61 and 0.63 seconds respectively, excluding meter latency. Startup, cooldown and standby are excluded.
+
+## Graph observations
+
+Use the full 32-bit running count at 0x41000040. Keep only read brackets within the dispatch window, reject decreasing counters, gaps over three seconds, brackets over 50 ms and discontinuous G22 time. Use bracket midpoints. The sample just after exit is excluded.
+
+| Run | Counter delta | Covered seconds | Coverage | Inferred graphs/s |
+|---|---:|---:|---:|---:|
+| R10 | 204 | 128.4065 | 98.77% | 1.589 |
+| R11B | 209 | 128.608 | 98.93% | 1.625 |
+
+A separate calculation over archived July work-counter data at primary 175 and secondary 315 yielded 16,740 increments in 9,746.462 s (1.718/s). Break segments on clock setting changes, changed reset count, gaps over 12 seconds, nonpositive time or counter deltas outside 0–32. Keep segments of at least 60 seconds. This selects 98 historical segments. A stable reset count does not prove continuous productive execution. The 95% screening value is 1.632/s. Both new windows fall below it. They cannot establish a long-run limit or isolate a watchdog effect.
+
+The register at 0x41000044 changed from zero to 152 in both runs. Before the change the two-byte big-endian result field at offsets 182–183 was 196 in R10 and 198, 198, 196 in R11B. After the change each run returned 152 once while the bracketing register values were both 152. This supports conditional use of the field. Neither run measured two complete nonzero periods.
+
+## Where the observation ends
+
+R11B emitted 91 event rows and one terminal row, with zero buffer drops. Durations below use the host monotonic clock. Receive time means the batch containing the final frame byte was read. ACK write means local acceptance of bytes.
+
+| Boundary | Range across four verified results |
+|---|---:|
+| Receive to ACK write | 27.5–54.8 µs |
+| Receive to verified | 0.239–1.048 ms |
+| Receive to complete socket write | 0.809–1.968 ms |
+| Socket write to matching accept | 116.4–119.1 ms |
+
+Three results belonged to generation two. Relative to that job seed, their high 16-bit nonce deltas were 0, 1, 1 and the aligned low nonce deltas divided by 16 were 20, 11, 17. A change of nonce epoch makes a single linear fit misleading. The last two results differ by six nonce steps and the nearest running-counter readings were 72 and 78. A sampled phase of 13 alone does not establish a hang.
+
+READY events, extraction, queue insertion, first transmission, MCU acknowledgment processing and retirement were unobserved. No exact hang duration or recovery count is assigned from a one-second observer. All six received results in the fixed windows reached acceptance. That does not test the proposed upstream proof deficit with useful precision.
