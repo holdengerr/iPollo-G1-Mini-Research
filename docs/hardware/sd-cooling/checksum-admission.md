@@ -1,0 +1,11 @@
+# What checksum status establishes on the Mini
+
+The cooling-only SD observations provide a concrete counterexample to treating plausible checksum words as an identified image. The application and loader code requests returned 1b064af8 and 2046a426 in separate observations. Both pass the historical host detection filter, which excludes only zero, all ones and a repeated AA byte. They do not identify either known reference image. This is a comparison of saved values against source, not a live invocation of the loader.
+
+In the firmware tree at a026a9c, src/miner/native/custom-mcu-loader.c discards the comparison result in status mode. After detection, even a later read error can end with exit zero. The startup script in src/openwrt/init/custom-miner.init uses that exit as a gate and does not carry forward a custom bus or firmware directory on the second invocation. A diagnostic success therefore cannot certify the selected image. The status path alone does not reset the controller. A separate load invocation can proceed to reset and staging when a comparison fails.
+
+The experimental restart implementation instead compares four reported checksums bracketed by the current session identifier. Host verification alone comes too late to prevent the first instruction of a damaged application. The revised experimental loader clears its receipt identifier after controller setup, requires both exact linked code lengths and both one-word data lengths, then checks the application checksum against a constant derived from the intended build before publishing a valid receipt or transferring control.
+
+In instruction replay, short application and loader counts, the repeated SD word substituted as a count, two incorrect data lengths and a one-bit change in the final application byte all parked before application entry. An intact image with a valid session reached the application entry in replay. The repeated SD response was a test input. Its presence inside the MCU is unknown.
+
+This detects accidental corruption under the assumption that the loader itself executes correctly. It does not authenticate the image, establish execution on silicon, or protect against a fault before the receipt is cleared. The physical SD configuration was unchanged.
