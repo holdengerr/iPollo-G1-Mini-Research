@@ -39,3 +39,13 @@ R11B emitted 91 event rows and one terminal row, with zero buffer drops. Duratio
 Three results belonged to generation two. Relative to that job seed, their high 16-bit nonce deltas were 0, 1, 1 and the aligned low nonce deltas divided by 16 were 20, 11, 17. A change of nonce epoch makes a single linear fit misleading. The last two results differ by six nonce steps and the nearest running-counter readings were 72 and 78. A sampled phase of 13 alone does not establish a hang.
 
 READY events, extraction, queue insertion, first transmission, MCU acknowledgment processing and retirement were unobserved. No exact hang duration or recovery count is assigned from a one-second observer. All six received results in the fixed windows reached acceptance. That does not test the proposed upstream proof deficit with useful precision.
+
+## R12 second counter update
+
+A separate 230.002 s active run used the same tuned G22 with the R12 ARM build. Eight dispatches produced six distinct independently verified proofs accepted on four distinct headers (generations 2, 4, 4, 5, 6, 6). Receipt replay confirmed six difficulty units, zero rejects, stale or uncertain replies. The host logged 139 events plus the trailer, zero drops, zero CRC failures and zero discarded bytes. There were 46 status frames, maximum gap 5.106 s.
+
+The cumulative word advanced 368 in 228.1795 s of valid intervals (99.21% coverage, 1.6128/s). The window word changed from zero to 161 at 95.239-96.301 s after dispatch and to 189 at 215.216-216.291 s. Cumulative samples straddled these transitions at 160/161 and 349/351. Under monotonic production, the intervening count lies in [188,191] over a transition spacing of 118.916-121.051 s. This supports a roughly 120 s count. It cannot establish exact boundary semantics. The first proof carried 205 with window zero. All five subsequent fields matched 161. No proof sampled the 189 interval.
+
+Estimated active power was 100.91 W (6.447 Wh, alignment span 0.560 s excluding meter latency), yielding 93.91 difficulty/h and 931 difficulty/kWh. Multiple low wall readings occurred. Around the 62.1 W sample the cumulative word continued through 126, 127 and 129. These readings alone cannot identify a recovery. Six accepts provide no evidence of a performance improvement against a matched control.
+
+The wrapper deadline preceded host completion by about 30 ms. The fallback stop and service stop contended, with one busy return. Clock inhibition was confirmed within 3.1 s of host completion, followed by monitored cooldown, G22 reset and original-owner standby. Separate normal completion from the hard cutoff in subsequent runs. Preserve a single stop owner and verify inhibition even on a busy return.
