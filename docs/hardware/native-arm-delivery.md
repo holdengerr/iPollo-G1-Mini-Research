@@ -68,3 +68,26 @@ The stock cache age during this pre-work interval is distinct from thermal age. 
 Lua still published zero jobs at 22894.45. The guard sampled idle at 22892 and had not refreshed by the positive cache. The operator stopped at 22895.79 and clock inhibition was stamped at 22900.2. A brief 103.9 W peak was observed. No sustained measurement follows from R19.
 
 The native timestamp is local dispatch and Lua is observed publication. Neither is a timestamp of the first completed graph. Wall estimates use the same paired-sample integration as active energy. This single pair shows a roughly 21 s difference to first work evidence. It includes different host startup paths and pool latency. It does not isolate the contribution of the absent utility or demonstrate a steady-state gain.
+
+## R20 original Lua versus R12 native
+
+R20 completed a supervised Lua run with the installed tuned G22, the same boot and configured operating profile, and all four fan channels at the full floor. First positive job publication came 48.03 s after the service start request. From first credited work to the stop boundary was 180.71 s, about 102.72 W and 5.156 Wh. The last published top-level counters showed 10 jobs sent, six UART results, six accepts, zero rejects and zero status CRC errors. Every observed positive assignment reported difficulty one. These are cached Lua counts with no independent receipt ledger.
+
+The comparison uses 150 s from 10 s after the first dispatch (native) or first observed positive job cache (Lua), excluding both handoffs. The rule was fixed before the control finished. Native uptime [21243.54769, 21393.54769), Lua [23093.32, 23243.32). Both use cumulative counter deltas and paired wall readings. Each contributing graph interval has increasing coherent G22 ticks, overall tick agreement within 50 ticks of 999 Hz, reads at most 50 ms wide, no decreasing cumulative count and at most 3 s spacing.
+
+| Measurement | Native R12 | Lua R20 |
+|---|---:|---:|
+| Observed production / covered seconds | 240 / 148.572 | 238 / 147.377 |
+| Coverage | 99.05% | 98.25% |
+| Candidate graphs/s | 1.61538 | 1.61491 |
+| Fan range, RPM | 4425-4700 | 4450-4700 |
+| Mean wall W | 101.14 | 102.85 |
+| Integrated Wh | 4.2143 | 4.2855 |
+| Dispatches or cache increments | 5 | 6 |
+| Accepted receipts or cache increments | 5 | 4 |
+| Difficulty/h at unit difficulty | 120 | 96 |
+| Difficulty/kWh at unit difficulty | 1186 | 933 |
+
+Lua cached accepts were 1 and 5 on both sides of the respective boundaries. Cache publication can lag actual acceptance. Under a stationary independent Poisson model the exact conditional 95% rate-ratio interval from 5 versus 4 counts is 0.27-6.30. It omits publication uncertainty and time-varying conditions. The apparent +25% work and +27% efficiency cannot establish a gain. Both production rates were about 94% of the archival reference. Host replacement alone did not measurably close the gap here. Scheduling was not identical, the jobs differed and the control did not verify individual proof identities.
+
+During short Lua wall-power dips the cumulative counter advanced 133 to 135 near uptime 23167 and 195 to 199 around 23205-23206. This cannot resolve shorter hangs or measure recovery duration. A direct watchdog event with elapsed timing and confirmed motion is needed for causal attribution.
