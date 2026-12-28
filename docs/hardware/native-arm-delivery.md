@@ -91,3 +91,23 @@ The comparison uses 150 s from 10 s after the first dispatch (native) or first o
 Lua cached accepts were 1 and 5 on both sides of the respective boundaries. Cache publication can lag actual acceptance. Under a stationary independent Poisson model the exact conditional 95% rate-ratio interval from 5 versus 4 counts is 0.27-6.30. It omits publication uncertainty and time-varying conditions. The apparent +25% work and +27% efficiency cannot establish a gain. Both production rates were about 94% of the archival reference. Host replacement alone did not measurably close the gap here. Scheduling was not identical, the jobs differed and the control did not verify individual proof identities.
 
 During short Lua wall-power dips the cumulative counter advanced 133 to 135 near uptime 23167 and 195 to 199 around 23205-23206. This cannot resolve shorter hangs or measure recovery duration. A direct watchdog event with elapsed timing and confirmed motion is needed for causal attribution.
+
+## R22 scheduled stop with live cooling observations
+
+The R22 ARM variant ran six assignments on the installed tuned G22 over 123.645 s of active time on the same boot. Offline replay verified four accepted proofs on four distinct challenge headers (generations 2, 3, 5, 6). Difficulty was four in total with zero rejects, stale or uncertain responses. The host counted 24 status frames, maximum gap 5.056 s. The trace retained 89 rows with zero reported drops. The cumulative word advanced 201 at 98.77 percent coverage (1.646/s). Estimated active use was 3.463 Wh at 100.82 W. This was a stop experiment, not a performance trial.
+
+The foreground operator requested a normal S29 stop at uptime 24172.70 s, before the engine deadline. Elapsed times below refer to that request. The target recorded the command spawn by +0.01 s. The host loop ended at +0.113 s with exit 71 and signal zero. Permission withdrawal, a receipt failure and a ledger collection error share this exit code. Although the release hook withdraws permission before signalling and the audit passed, the exact cause is unresolved.
+
+| Evidence | Seconds after request |
+|---|---:|
+| Service clock-hold timestamp (0.1 s resolution) | 2.5 |
+| Status query reporting held clocks began | 2.93 |
+| Last high HTTP exchange, 101.5 W | 3.18-3.82 |
+| First low HTTP exchange, 26.5 W | 4.18-4.81 |
+| Next exchange, 25.6 W | 5.18-5.81 |
+
+Controller request and response timestamps bracket each meter read. The intersection of 47 status brackets places UTC minus target uptime between 1798398890.276 and 1798398890.854 s under constant offset, allowing 10 ms uptime quantization. The table rounds outward. These bounds date the exchanges and do not bound meter averaging or conversion latency.
+
+The same tach reader continued publishing. Distinct fresh publications at +1.36, +2.52, +3.69 and +4.85 s had minimum channel readings of 4425, 4600, 4500 and 4500 RPM respectively. At +4.85 s individual readings were 4650, 4500, 4550 and 4525 RPM. These samples support cooling continuity at the observed resolution during a commanded stop. The service completed cooldown and original-owner standby was confirmed at uptime 24244.4 with G22 reset.
+
+This run observed low indicated power and fresh fan speeds inside six seconds of a deliberate request. It does not measure fault detection, establish electrical rail shutdown, or qualify protection during a frozen MCU, failed bridge or lost Linux host. No custom G22 image was loaded.
