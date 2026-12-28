@@ -10,6 +10,10 @@ A controlled [loader-tail comparison](loader-tail-comparator.md) independently r
 - Firmware performs regulator configuration and readback through PMBus-like register access.
 - Firmware contains autonomous frequency/DDR adjustment logic based on runtime stability signals.
 
+## Timing sources
+
+The [G22 clock survey](../reverse-engineering/g22-clock-evidence.md) checks standard counter instructions in mapped code and bounds Timer3 service spacing from two physical runs. The service markers leave clock independence and individual event latency unresolved.
+
 ## Autonomous controller behavior
 
 High-confidence decompilation shows:
